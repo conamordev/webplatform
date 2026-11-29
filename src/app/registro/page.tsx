@@ -51,9 +51,20 @@ export default function RegistroPage() {
     router.push("/crear-evento");
   };
 
-  const handleSocial = (provider: "google" | "facebook") => {
-    loginSocial(provider);
-    router.push("/crear-evento");
+  const handleSocial = async (provider: "google" | "facebook") => {
+    setError("");
+    const res = await loginSocial(provider, "/crear-evento");
+    if (!res.success) {
+      setError(
+        res.error?.includes("provider is not enabled")
+          ? `El proveedor ${provider === "google" ? "Google" : "Facebook"} aún no está habilitado en Supabase Auth.`
+          : res.error || "Error al conectar con el proveedor social."
+      );
+      return;
+    }
+    if (!res.redirecting) {
+      router.push("/crear-evento");
+    }
   };
 
   return (

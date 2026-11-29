@@ -318,7 +318,33 @@ LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = ''
 AS $$
+DECLARE
+  v_full_name TEXT;
+  v_first_name TEXT;
+  v_last_name TEXT;
+  v_email TEXT;
 BEGIN
+  v_email := COALESCE(
+    NULLIF(NEW.email, ''),
+    NULLIF(NEW.raw_user_meta_data->>'email', ''),
+    NEW.id::text || '@oauth.conamor.mx'
+  );
+  v_full_name := trim(COALESCE(NEW.raw_user_meta_data->>'full_name', ''));
+  v_first_name := COALESCE(
+    NULLIF(trim(NEW.raw_user_meta_data->>'given_name'), ''),
+    NULLIF(trim(NEW.raw_user_meta_data->>'name'), ''),
+    NULLIF(split_part(v_full_name, ' ', 1), ''),
+    split_part(v_email, '@', 1)
+  );
+  v_last_name := COALESCE(
+    NULLIF(trim(NEW.raw_user_meta_data->>'family_name'), ''),
+    NULLIF(trim(NEW.raw_user_meta_data->>'last_name'), ''),
+    CASE
+      WHEN position(' ' in v_full_name) > 0 THEN trim(substring(v_full_name from position(' ' in v_full_name) + 1))
+      ELSE ''
+    END
+  );
+
   INSERT INTO public.profiles (
     id,
     name,
@@ -330,9 +356,9 @@ BEGIN
   )
   VALUES (
     NEW.id,
-    COALESCE(NEW.raw_user_meta_data->>'name', split_part(NEW.email, '@', 1)),
-    COALESCE(NEW.raw_user_meta_data->>'last_name', ''),
-    NEW.email,
+    v_first_name,
+    v_last_name,
+    v_email,
     COALESCE(NEW.raw_user_meta_data->>'phone', ''),
     true,
     true

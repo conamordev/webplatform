@@ -111,7 +111,10 @@ interface AuthContextType {
     password: string,
     metadata?: { name: string; lastName?: string; phone?: string }
   ) => Promise<{ success: boolean; error?: string }>;
-  loginSocial: (provider: "google" | "facebook") => Promise<void>;
+  loginSocial: (
+    provider: "google" | "facebook",
+    nextPath?: string
+  ) => Promise<{ success: boolean; redirecting?: boolean; error?: string }>;
   logout: () => Promise<void>;
   updateUser: (data: Partial<UserProfile>) => Promise<void> | void;
   updateBankInfo: (data: Partial<UserProfile["bankInfo"]>) => Promise<void> | void;
@@ -585,18 +588,31 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return { success: true };
   };
 
-  const loginSocial = async (provider: "google" | "facebook") => {
+  const loginSocial = async (
+    provider: "google" | "facebook",
+    nextPath: string = "/perfil"
+  ) => {
     if (isSupabaseConfigured) {
-      await supabase.auth.signInWithOAuth({
-        provider,
-        options: {
-          redirectTo:
-            typeof window !== "undefined"
-              ? `${window.location.origin}/auth/callback?next=/perfil`
-              : undefined,
-        },
-      });
-      return;
+      try {
+        const { error } = await supabase.auth.signInWithOAuth({
+          provider,
+          options: {
+            redirectTo:
+              typeof window !== "undefined"
+                ? `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`
+                : undefined,
+          },
+        });
+        if (error) {
+          return { success: false, error: error.message };
+        }
+        return { success: true, redirecting: true };
+      } catch (err: any) {
+        return {
+          success: false,
+          error: err?.message || `No se pudo iniciar sesión con ${provider}`,
+        };
+      }
     }
 
     setIsLoggedIn(true);
@@ -609,6 +625,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // ignore
     }
+    return { success: true, redirecting: false };
   };
 
   const logout = async () => {
