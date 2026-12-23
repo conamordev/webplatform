@@ -92,7 +92,7 @@ export default function ComoCrearEventoPage() {
 
       <main className="flex-1">
         {/* Hero Section */}
-        <section className="min-h-screen flex flex-col md:flex-row items-center px-5 sm:px-8 md:px-16 lg:px-20 py-28 md:py-32 relative overflow-hidden">
+        <section className="min-h-screen flex flex-row items-center gap-4 sm:gap-8 min-[1064px]:gap-0 px-4 sm:px-8 md:px-14 lg:px-20 py-28 min-[1064px]:py-32 relative overflow-hidden">
           <div className="absolute inset-0 z-0">
             <img
               alt="Hero Background"
@@ -102,50 +102,61 @@ export default function ComoCrearEventoPage() {
             <div className="absolute inset-0 bg-black/40" />
           </div>
 
-          <div className="relative z-10 w-full md:w-3/5 flex gap-3 sm:gap-4 md:gap-8 h-[420px] sm:h-[520px] md:h-[600px] mt-10 md:mt-0">
-            {HERO_CARDS.map((card, idx) => (
-              <div
-                key={card.label}
-                onMouseEnter={() => setHoveredHeroCard(idx)}
-                onMouseLeave={() => setHoveredHeroCard(null)}
-                className={`flex-1 h-full relative overflow-hidden group bg-white p-1.5 sm:p-2 rounded-xl shadow-2xl transition-all duration-700 ${
-                  card.offset ? "translate-y-6 md:translate-y-8" : ""
-                } ${
-                  hoveredHeroCard !== null && hoveredHeroCard !== idx
-                    ? "opacity-70"
-                    : "opacity-100"
-                }`}
-              >
-                <div className="w-full h-full relative overflow-hidden rounded-xl">
-                  <img
-                    alt={card.alt}
-                    className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110"
-                    src={card.src}
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                  <div className="absolute bottom-4 left-4 font-sans font-semibold text-white opacity-0 group-hover:opacity-100 transition-opacity duration-500 uppercase tracking-widest text-[10px]">
-                    {card.label}
+          <div className="relative z-10 shrink-0 min-[1064px]:shrink min-[1064px]:w-3/5 hidden md:flex flex-col min-[1064px]:flex-row gap-4 min-[1064px]:gap-8 h-auto min-[1064px]:h-[600px]">
+            {HERO_CARDS.map((card, idx) => {
+              const mobileStaggerClass =
+                idx === 0
+                  ? ""
+                  : idx === 1
+                    ? "min-[768px]:max-[1063px]:ml-10"
+                    : "min-[768px]:max-[1063px]:ml-20";
+
+              return (
+                <div
+                  key={card.label}
+                  onMouseEnter={() => setHoveredHeroCard(idx)}
+                  onMouseLeave={() => setHoveredHeroCard(null)}
+                  className={`w-[15rem] h-[15rem] min-[1064px]:w-auto min-[1064px]:flex-1 min-[1064px]:h-full ${mobileStaggerClass} relative overflow-hidden group bg-white p-1.5 sm:p-2 rounded-xl shadow-2xl transition-all duration-700 ${
+                    card.offset ? "min-[1064px]:translate-y-8" : ""
+                  } ${
+                    hoveredHeroCard !== null && hoveredHeroCard !== idx
+                      ? "opacity-70"
+                      : "opacity-100"
+                  }`}
+                >
+                  <div className="w-full h-full relative overflow-hidden rounded-xl">
+                    <img
+                      alt={card.alt}
+                      className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110"
+                      src={card.src}
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                    <div className="absolute bottom-3 left-3 sm:bottom-4 sm:left-4 font-sans font-semibold text-white opacity-0 group-hover:opacity-100 transition-opacity duration-500 uppercase tracking-widest text-[10px]">
+                      {card.label}
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
-          <div className="w-full md:w-2/5 flex flex-col justify-center items-start md:-ml-24 mt-14 md:mt-0 relative z-30">
-            <h1 className="font-serif font-bold text-white text-5xl sm:text-6xl md:text-7xl lg:text-8xl leading-[0.95] mb-6 drop-shadow-[0_4px_30px_rgba(0,0,0,0.5)]">
+          <div className="flex-1 min-w-0 min-[1064px]:flex-none min-[1064px]:w-2/5 flex flex-col justify-center items-start min-[1064px]:-ml-24 relative z-30">
+            <h1 className="font-serif font-bold text-white text-3xl sm:text-5xl md:text-6xl min-[1064px]:text-7xl lg:text-8xl leading-[0.95] mb-4 sm:mb-6 drop-shadow-[0_4px_30px_rgba(0,0,0,0.5)]">
               Cómo crear un evento
             </h1>
-            <p className="font-body text-base sm:text-lg md:text-xl text-white/90 max-w-md mb-10 leading-relaxed drop-shadow">
-              Es un placer tenerte de vuelta. Tu visión artística y nuestra
-              plataforma son la pareja perfecta para crear legados
-              inolvidables.
-            </p>
+            <div className="backdrop-blur-md bg-white/10 rounded-2xl px-5 py-4 sm:px-6 sm:py-5 max-w-md mb-6 sm:mb-10">
+              <p className="font-body text-xs sm:text-base md:text-lg min-[1064px]:text-xl text-white leading-relaxed drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]">
+                Es un placer tenerte de vuelta. Tu visión artística y nuestra
+                plataforma son la pareja perfecta para crear legados
+                inolvidables.
+              </p>
+            </div>
             <Link
               href="/crear-evento"
-              className="bg-primary text-white font-sans text-xs font-semibold px-10 py-5 rounded-full hover:bg-accent-gold hover:text-primary transition-all duration-500 uppercase tracking-widest flex items-center gap-3 group shadow-2xl"
+              className="bg-primary text-white font-sans text-[10px] sm:text-xs font-semibold px-6 py-3.5 sm:px-10 sm:py-5 rounded-full hover:bg-accent-gold hover:text-primary transition-all duration-500 uppercase tracking-widest flex items-center gap-2 sm:gap-3 group shadow-2xl"
             >
               <span>Crear Evento</span>
-              <span className="material-symbols-outlined text-base group-hover:translate-x-2 transition-transform">
+              <span className="material-symbols-outlined text-sm sm:text-base group-hover:translate-x-2 transition-transform">
                 arrow_forward
               </span>
             </Link>
@@ -164,7 +175,7 @@ export default function ComoCrearEventoPage() {
               </h2>
             </div>
 
-            <div className="space-y-24 md:space-y-40">
+            <div className="space-y-10 md:space-y-40">
               {STEPS.map((step, idx) => {
                 const isReversed = idx % 2 === 1;
                 return (
@@ -180,14 +191,28 @@ export default function ComoCrearEventoPage() {
                         className="w-full aspect-[4/5] object-cover group-hover:scale-105 transition-transform duration-1000"
                         src={step.image}
                       />
-                      <div className="absolute inset-4 border-2 border-accent-gold rounded-xl pointer-events-none z-10" />
+                      <div className="absolute inset-4 border-2 border-accent-gold rounded-xl pointer-events-none z-30" />
                       <div className="absolute top-6 left-6 sm:top-8 sm:left-8 font-serif font-bold text-7xl sm:text-8xl leading-none text-accent-gold opacity-60 z-20 select-none">
                         {step.shortNum}
                       </div>
+
+                      {/* Mobile (< 768px): Texto dentro de la tarjeta en la parte baja */}
+                      <div className="md:hidden absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-black/90 via-black/70 to-transparent backdrop-blur-[2px] px-7 pb-7 pt-20">
+                        <span className="font-serif font-semibold text-accent-gold/80 block mb-1 text-2xl leading-none">
+                          {step.num}
+                        </span>
+                        <h3 className="font-serif font-semibold text-2xl text-white mb-2 leading-tight drop-shadow">
+                          {step.title}
+                        </h3>
+                        <p className="font-body text-xs sm:text-sm text-white/90 leading-relaxed">
+                          {step.desc}
+                        </p>
+                      </div>
                     </div>
 
+                    {/* Desktop (>= 768px): Texto lateral zig-zag */}
                     <div
-                      className={`w-full md:w-1/2 max-w-lg ${
+                      className={`hidden md:block w-full md:w-1/2 max-w-lg ${
                         isReversed ? "md:text-right" : ""
                       }`}
                     >

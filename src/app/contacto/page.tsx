@@ -204,7 +204,7 @@ export default function ContactoPage() {
             {/* Left Column: Heading */}
             <div className="md:col-span-5">
               <div className="mb-6">
-                <h2 className="font-serif text-4xl sm:text-5xl md:text-[64px] md:leading-[72px] font-bold text-primary uppercase tracking-tighter leading-tight">
+                <h2 className="font-serif text-4xl sm:text-5xl md:text-[36px] md:leading-[1.1] lg:text-[48px] lg:leading-[1.08] xl:text-[64px] xl:leading-[72px] font-bold text-primary uppercase tracking-tighter">
                   Envíanos un
                   <br />
                   Mensaje
@@ -252,67 +252,99 @@ export default function ContactoPage() {
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-6">
                   {/* Full Name */}
-                  <div className="relative group">
-                    <div className="absolute inset-1 border-2 border-accent-gold rounded-lg pointer-events-none opacity-0 group-focus-within:opacity-100 transition-opacity duration-300" />
-                    <input
-                      type="text"
-                      required
-                      value={form.name}
-                      onChange={(e) =>
-                        setForm({ ...form, name: e.target.value })
-                      }
-                      placeholder="Nombre Completo"
-                      aria-label="Nombre Completo"
-                      className="w-full bg-white border border-primary rounded-xl px-6 py-4 font-body text-ink-black focus:outline-none focus:ring-0 placeholder:text-on-surface-variant/50"
-                    />
+                  <div>
+                    <label
+                      htmlFor="contact-name"
+                      className="font-sans text-[11px] font-semibold uppercase tracking-[0.2em] text-primary mb-2 block"
+                    >
+                      Nombre Completo
+                    </label>
+                    <div className="relative group">
+                      <div className="absolute inset-1 border-2 border-accent-gold rounded-lg pointer-events-none opacity-0 group-focus-within:opacity-100 transition-opacity duration-300" />
+                      <input
+                        id="contact-name"
+                        type="text"
+                        required
+                        value={form.name}
+                        onChange={(e) =>
+                          setForm({ ...form, name: e.target.value })
+                        }
+                        placeholder="Ej. Sofía Mendoza"
+                        className="w-full bg-white border border-primary rounded-xl px-6 py-4 font-body text-ink-black focus:outline-none focus:ring-0 placeholder:text-[#69565A]/75"
+                      />
+                    </div>
                   </div>
 
                   {/* Email */}
-                  <div className="relative group">
-                    <div className="absolute inset-1 border-2 border-accent-gold rounded-lg pointer-events-none opacity-0 group-focus-within:opacity-100 transition-opacity duration-300" />
-                    <input
-                      type="email"
-                      required
-                      value={form.email}
-                      onChange={(e) =>
-                        setForm({ ...form, email: e.target.value })
-                      }
-                      placeholder="Correo Electrónico"
-                      aria-label="Correo Electrónico"
-                      className="w-full bg-white border border-primary rounded-xl px-6 py-4 font-body text-ink-black focus:outline-none focus:ring-0 placeholder:text-on-surface-variant/50"
-                    />
+                  <div>
+                    <label
+                      htmlFor="contact-email"
+                      className="font-sans text-[11px] font-semibold uppercase tracking-[0.2em] text-primary mb-2 block"
+                    >
+                      Correo Electrónico
+                    </label>
+                    <div className="relative group">
+                      <div className="absolute inset-1 border-2 border-accent-gold rounded-lg pointer-events-none opacity-0 group-focus-within:opacity-100 transition-opacity duration-300" />
+                      <input
+                        id="contact-email"
+                        type="email"
+                        required
+                        value={form.email}
+                        onChange={(e) =>
+                          setForm({ ...form, email: e.target.value })
+                        }
+                        placeholder="Ej. sofia@ejemplo.com"
+                        className="w-full bg-white border border-primary rounded-xl px-6 py-4 font-body text-ink-black focus:outline-none focus:ring-0 placeholder:text-[#69565A]/75"
+                      />
+                    </div>
                   </div>
 
                   {/* Subject */}
-                  <div className="relative group">
-                    <div className="absolute inset-1 border-2 border-accent-gold rounded-lg pointer-events-none opacity-0 group-focus-within:opacity-100 transition-opacity duration-300" />
-                    <input
-                      type="text"
-                      required
-                      value={form.subject}
-                      onChange={(e) =>
-                        setForm({ ...form, subject: e.target.value })
-                      }
-                      placeholder="Asunto"
-                      aria-label="Asunto"
-                      className="w-full bg-white border border-primary rounded-xl px-6 py-4 font-body text-ink-black focus:outline-none focus:ring-0 placeholder:text-on-surface-variant/50"
-                    />
+                  <div>
+                    <label
+                      htmlFor="contact-subject"
+                      className="font-sans text-[11px] font-semibold uppercase tracking-[0.2em] text-primary mb-2 block"
+                    >
+                      Asunto
+                    </label>
+                    <div className="relative group">
+                      <div className="absolute inset-1 border-2 border-accent-gold rounded-lg pointer-events-none opacity-0 group-focus-within:opacity-100 transition-opacity duration-300" />
+                      <input
+                        id="contact-subject"
+                        type="text"
+                        required
+                        value={form.subject}
+                        onChange={(e) =>
+                          setForm({ ...form, subject: e.target.value })
+                        }
+                        placeholder="Ej. Consulta sobre mi mesa de regalos"
+                        className="w-full bg-white border border-primary rounded-xl px-6 py-4 font-body text-ink-black focus:outline-none focus:ring-0 placeholder:text-[#69565A]/75"
+                      />
+                    </div>
                   </div>
 
                   {/* Message */}
-                  <div className="relative group">
-                    <div className="absolute inset-1 border-2 border-accent-gold rounded-lg pointer-events-none opacity-0 group-focus-within:opacity-100 transition-opacity duration-300" />
-                    <textarea
-                      rows={5}
-                      required
-                      value={form.message}
-                      onChange={(e) =>
-                        setForm({ ...form, message: e.target.value })
-                      }
-                      placeholder="Mensaje"
-                      aria-label="Mensaje"
-                      className="w-full bg-white border border-primary rounded-xl px-6 py-4 font-body text-ink-black focus:outline-none focus:ring-0 placeholder:text-on-surface-variant/50 resize-none"
-                    />
+                  <div>
+                    <label
+                      htmlFor="contact-message"
+                      className="font-sans text-[11px] font-semibold uppercase tracking-[0.2em] text-primary mb-2 block"
+                    >
+                      Mensaje
+                    </label>
+                    <div className="relative group">
+                      <div className="absolute inset-1 border-2 border-accent-gold rounded-lg pointer-events-none opacity-0 group-focus-within:opacity-100 transition-opacity duration-300" />
+                      <textarea
+                        id="contact-message"
+                        rows={5}
+                        required
+                        value={form.message}
+                        onChange={(e) =>
+                          setForm({ ...form, message: e.target.value })
+                        }
+                        placeholder="Cuéntanos sobre tu celebración, fecha estimada o en qué podemos ayudarte..."
+                        className="w-full bg-white border border-primary rounded-xl px-6 py-4 font-body text-ink-black focus:outline-none focus:ring-0 placeholder:text-[#69565A]/75 resize-none"
+                      />
+                    </div>
                   </div>
 
                   {/* Submit Button */}

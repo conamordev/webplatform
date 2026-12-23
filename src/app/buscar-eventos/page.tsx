@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -126,6 +126,14 @@ export default function BuscarEventosPage() {
   const [endFocused, setEndFocused] = useState(false);
   const [showAllResults, setShowAllResults] = useState(false);
   const [heroSrc, setHeroSrc] = useState(HERO_IMAGE);
+  const [activeExperienceSlide, setActiveExperienceSlide] = useState(0);
+  const carouselRef = useRef<HTMLDivElement>(null);
+  const pointerDragRef = useRef({
+    active: false,
+    startX: 0,
+    startScrollLeft: 0,
+    moved: false,
+  });
 
   const hasActiveFilters = Boolean(
     searchTerm.trim() || selectedType || startDate || endDate
@@ -209,6 +217,76 @@ export default function BuscarEventosPage() {
     setEndDate("");
     setShowAllResults(true);
     scrollToResults();
+  };
+
+  const scrollToSlide = (idx: number) => {
+    const el = carouselRef.current;
+    setActiveExperienceSlide(idx);
+    if (el) {
+      el.scrollTo({ left: idx * el.clientWidth, behavior: "smooth" });
+    }
+  };
+
+  const handlePrevSlide = () => {
+    const nextIdx =
+      activeExperienceSlide === 0
+        ? FEATURED_EXPERIENCES.length - 1
+        : activeExperienceSlide - 1;
+    scrollToSlide(nextIdx);
+  };
+
+  const handleNextSlide = () => {
+    const nextIdx =
+      activeExperienceSlide === FEATURED_EXPERIENCES.length - 1
+        ? 0
+        : activeExperienceSlide + 1;
+    scrollToSlide(nextIdx);
+  };
+
+  const handleCarouselScroll = () => {
+    const el = carouselRef.current;
+    if (!el || el.clientWidth === 0) return;
+    const idx = Math.round(el.scrollLeft / el.clientWidth);
+    const clamped = Math.max(0, Math.min(FEATURED_EXPERIENCES.length - 1, idx));
+    if (clamped !== activeExperienceSlide) {
+      setActiveExperienceSlide(clamped);
+    }
+  };
+
+  const handleMouseDown = (e: React.MouseEvent) => {
+    const el = carouselRef.current;
+    if (!el) return;
+    pointerDragRef.current = {
+      active: true,
+      startX: e.clientX,
+      startScrollLeft: el.scrollLeft,
+      moved: false,
+    };
+  };
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    const el = carouselRef.current;
+    if (!el || !pointerDragRef.current.active) return;
+    const delta = e.clientX - pointerDragRef.current.startX;
+    if (Math.abs(delta) > 8) {
+      pointerDragRef.current.moved = true;
+    }
+    el.scrollLeft = pointerDragRef.current.startScrollLeft - delta;
+  };
+
+  const handleMouseUpOrLeave = () => {
+    const el = carouselRef.current;
+    if (!pointerDragRef.current.active) return;
+    pointerDragRef.current.active = false;
+    if (el && el.clientWidth > 0) {
+      const idx = Math.round(el.scrollLeft / el.clientWidth);
+      scrollToSlide(
+        Math.max(0, Math.min(FEATURED_EXPERIENCES.length - 1, idx))
+      );
+    }
+    setTimeout(() => {
+      pointerDragRef.current.moved = false;
+    }, 50);
   };
 
   return (
@@ -369,11 +447,11 @@ export default function BuscarEventosPage() {
                 )}
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              <div className="grid grid-cols-1 md:grid-cols-2 min-[1140px]:grid-cols-3 gap-8">
                 {filteredEvents.map((evt) => (
                   <div
                     key={evt.id}
-                    className="bg-white rounded-3xl overflow-hidden border border-accent-gold/40 shadow-2xl transition-all duration-300 flex flex-col group"
+                    className="w-full md:min-w-[300px] bg-white rounded-3xl overflow-hidden border border-accent-gold/40 shadow-2xl transition-all duration-300 flex flex-col group"
                   >
                     <div className="relative h-64 overflow-hidden">
                       <img
@@ -531,7 +609,97 @@ export default function BuscarEventosPage() {
             </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-12 md:pb-12">
+          {/* Mobile (< 768px): Carrusel swipe nativo de 1 tarjeta a la vez */}
+          <div className="md:hidden">
+            <div
+              ref={carouselRef}
+              onScroll={handleCarouselScroll}
+              onMouseDown={handleMouseDown}
+              onMouseMove={handleMouseMove}
+              onMouseUp={handleMouseUpOrLeave}
+              onMouseLeave={handleMouseUpOrLeave}
+              className="flex overflow-x-auto snap-x snap-mandatory scroll-smooth select-none cursor-grab active:cursor-grabbing [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              style={{ WebkitOverflowScrolling: "touch" }}
+            >
+              {FEATURED_EXPERIENCES.map((item) => (
+                <div
+                  key={item.title}
+                  className="w-full shrink-0 snap-center snap-always px-1"
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!pointerDragRef.current.moved) {
+                        handleSelectExperience(item.filterType);
+                      }
+                    }}
+                    className="group cursor-pointer text-left w-full"
+                  >
+                    <div className="relative aspect-[3/2] mb-5 border-2 border-accent-gold rounded-3xl overflow-hidden shadow-2xl">
+                      <img
+                        alt={item.alt}
+                        draggable={false}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-all duration-1000 pointer-events-none"
+                        src={item.image}
+                      />
+                      <div className="absolute inset-3 border-2 border-accent-gold rounded-2xl pointer-events-none z-10" />
+                    </div>
+                    <span className="font-sans font-semibold text-accent-gold uppercase tracking-[0.3em] text-[10px] block">
+                      {item.categoryLabel}
+                    </span>
+                    <h4 className="font-serif text-2xl font-semibold mt-2 text-primary group-hover:opacity-80 transition-opacity">
+                      {item.title}
+                    </h4>
+                  </button>
+                </div>
+              ))}
+            </div>
+
+            {/* Controles del carrusel */}
+            <div className="mt-8 flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                {FEATURED_EXPERIENCES.map((item, idx) => (
+                  <button
+                    key={item.title}
+                    type="button"
+                    onClick={() => scrollToSlide(idx)}
+                    aria-label={`Ver ${item.title}`}
+                    className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
+                      activeExperienceSlide === idx
+                        ? "w-8 bg-primary"
+                        : "w-2 bg-primary/25 hover:bg-primary/50"
+                    }`}
+                  />
+                ))}
+              </div>
+
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={handlePrevSlide}
+                  aria-label="Experiencia anterior"
+                  className="w-11 h-11 rounded-full border border-primary/25 bg-white text-primary flex items-center justify-center hover:bg-primary hover:text-white transition-all shadow-md cursor-pointer"
+                >
+                  <span className="material-symbols-outlined text-xl">
+                    chevron_left
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleNextSlide}
+                  aria-label="Siguiente experiencia"
+                  className="w-11 h-11 rounded-full border border-primary/25 bg-white text-primary flex items-center justify-center hover:bg-primary hover:text-white transition-all shadow-md cursor-pointer"
+                >
+                  <span className="material-symbols-outlined text-xl">
+                    chevron_right
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Desktop (>= 768px): Grid escalonado de 3 columnas */}
+          <div className="hidden md:grid md:grid-cols-3 gap-12 md:pb-12">
             {FEATURED_EXPERIENCES.map((item) => (
               <button
                 key={item.title}

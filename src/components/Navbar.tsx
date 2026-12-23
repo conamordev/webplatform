@@ -37,13 +37,13 @@ export default function Navbar() {
   return (
     <header className="fixed top-3 md:top-6 left-3 md:left-12 right-3 md:right-12 z-[60]">
       <nav
-        className={`navbar-pill flex justify-between items-center w-full px-6 md:px-8 py-3.5 md:py-4 text-on-surface transition-all duration-500 border ${navBackgroundClass}`}
+        className={`navbar-pill flex justify-between items-center gap-2 w-full px-4 sm:px-6 md:px-8 py-3 md:py-4 text-on-surface transition-all duration-500 border ${navBackgroundClass}`}
         id="main-nav"
       >
         {/* Brand Logo - Elemento original */}
         <Link
           href="/"
-          className="font-serif text-2xl font-bold tracking-tight text-primary hover:opacity-90 transition-opacity whitespace-nowrap"
+          className="font-serif text-xl sm:text-2xl font-bold tracking-tight text-primary hover:opacity-90 transition-opacity whitespace-nowrap shrink-0"
         >
           Con Amor Eventos
         </Link>
@@ -134,7 +134,7 @@ export default function Navbar() {
           </button>
 
           {!isLoggedIn ? (
-            <div className="flex items-center gap-2">
+            <div className="hidden lg:flex items-center gap-2">
               <Link
                 href="/iniciar-sesion"
                 className="bg-primary text-white hover:bg-primary-container px-8 py-2.5 rounded-full font-sans font-bold text-[10px] uppercase tracking-[0.2em] transition-all shadow-2xl active:scale-95"
@@ -225,11 +225,13 @@ export default function Navbar() {
 
           {/* Mobile hamburger button */}
           <button
+            type="button"
             onClick={() => setMenuOpen(!menuOpen)}
-            className="lg:hidden p-1.5 text-on-surface hover:text-primary"
-            aria-label="Abrir menú"
+            className="lg:hidden shrink-0 inline-flex items-center justify-center w-10 h-10 rounded-full text-on-surface hover:text-primary hover:bg-surface-container transition-colors cursor-pointer"
+            aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
+            aria-expanded={menuOpen}
           >
-            <span className="material-symbols-outlined text-2xl">
+            <span className="material-symbols-outlined text-2xl leading-none">
               {menuOpen ? "close" : "menu"}
             </span>
           </button>
@@ -279,15 +281,7 @@ export default function Navbar() {
               onClick={() => setMenuOpen(false)}
               className="py-2 border-b border-muted-border hover:text-primary flex items-center justify-between"
             >
-              <span>Contacto & Concierge</span>
-              <span className="material-symbols-outlined text-sm">arrow_forward</span>
-            </Link>
-            <Link
-              href="/aviso-legal"
-              onClick={() => setMenuOpen(false)}
-              className="py-2 border-b border-muted-border hover:text-primary flex items-center justify-between"
-            >
-              <span>Términos y Privacidad</span>
+              <span>Contacto</span>
               <span className="material-symbols-outlined text-sm">arrow_forward</span>
             </Link>
           </div>
