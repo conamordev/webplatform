@@ -389,14 +389,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const loadSupabaseEvents = async (userId?: string) => {
     try {
-      const { data: dbEvents, error } = await supabase
-        .from("events")
-        .select(`
+      const selectClause = userId
+        ? `
           *,
           gifts (*),
           rsvps (*),
           dedicatorias (*)
-        `)
+        `
+        : `
+          *,
+          gifts (*),
+          dedicatorias (*)
+        `;
+
+      const { data: dbEvents, error } = await supabase
+        .from("events")
+        .select(selectClause)
         .order("created_at", { ascending: false });
 
       if (dbEvents && !error && dbEvents.length > 0) {
