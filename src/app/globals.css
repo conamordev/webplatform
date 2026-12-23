@@ -1,0 +1,316 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    /* Nueva Paleta Oficial ConAmor */
+    --primary: #8B162B; /* Vino Principal */
+    --primary-container: #721223;
+    --on-primary: #ffffff;
+    --on-primary-container: #F9F6EE;
+    
+    --vino: #8B162B;
+    --marfil: #F9F6EE; /* Base Marfil */
+    --rosa-petalo: #E7C1C3; /* Secundario Rosa Pétalo */
+    --durazno: #F4A78D; /* Secundario Durazno */
+    --amarillo: #EAD79D; /* Acento Amarillo */
+    --azul-cielo: #BDD5EB; /* Acento Azul Cielo */
+    --verde-salvia: #B8C4AF; /* Acento Verde Salvia */
+
+    --secondary: #F4A78D;
+    --secondary-container: #E7C1C3;
+    --background: #F9F6EE;
+    --surface: #F9F6EE;
+    --surface-container: #F4EFE6;
+    --surface-container-low: #F7F3EB;
+    --surface-container-high: #EFE9DE;
+    --surface-container-highest: #E8E1D4;
+    --accent-gold: #EAD79D;
+    --tertiary: #B8C4AF;
+    --tertiary-container: #BDD5EB;
+    
+    --ink-black: #2B1A1E;
+    --on-surface: #2B1A1E;
+    --on-surface-variant: #69565A;
+    --outline: #8B162B;
+    --outline-variant: #E8DFD3;
+    --muted-border: #E8DFD3;
+    --negro-profundo: #1E1214;
+  }
+}
+
+@theme {
+  --color-primary: #8B162B;
+  --color-primary-container: #721223;
+  --color-on-primary: #ffffff;
+  --color-on-primary-container: #F9F6EE;
+  
+  --color-vino: #8B162B;
+  --color-marfil: #F9F6EE;
+  --color-rosa-petalo: #E7C1C3;
+  --color-durazno: #F4A78D;
+  --color-amarillo: #EAD79D;
+  --color-azul-cielo: #BDD5EB;
+  --color-verde-salvia: #B8C4AF;
+  
+  --color-secondary: #F4A78D;
+  --color-secondary-container: #E7C1C3;
+  --color-background: #F9F6EE;
+  --color-surface: #F9F6EE;
+  --color-surface-container: #F4EFE6;
+  --color-surface-container-low: #F7F3EB;
+  --color-surface-container-high: #EFE9DE;
+  --color-surface-container-highest: #E8E1D4;
+  --color-accent-gold: #EAD79D;
+  --color-tertiary: #B8C4AF;
+  --color-tertiary-container: #BDD5EB;
+  --color-ink-black: #2B1A1E;
+  --color-on-surface: #2B1A1E;
+  --color-on-surface-variant: #69565A;
+  --color-outline: #8B162B;
+  --color-outline-variant: #E8DFD3;
+  --color-muted-border: #E8DFD3;
+  --color-negro-profundo: #1E1214;
+
+  --font-serif: var(--font-serif), "Playfair Display", Georgia, serif;
+  --font-headline-lg: var(--font-serif), "Playfair Display", Georgia, serif;
+  --font-headline-md: var(--font-serif), "Playfair Display", Georgia, serif;
+  --font-display-lg: var(--font-serif), "Playfair Display", Georgia, serif;
+  --font-body: var(--font-sans), "Montserrat", -apple-system, sans-serif;
+  --font-body-md: var(--font-sans), "Montserrat", -apple-system, sans-serif;
+  --font-body-lg: var(--font-sans), "Montserrat", -apple-system, sans-serif;
+  --font-sans: var(--font-sans), "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-label-md: var(--font-sans), "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-label-sm: var(--font-sans), "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-script: var(--font-script), "Alex Brush", cursive;
+}
+
+/* Material Symbols Outlined Icon Styling */
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined', sans-serif;
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+  vertical-align: middle;
+}
+
+/* Editorial Frame overlay con color Vino elegante (6px on mobile, 1rem on md+) */
+.editorial-frame-overlay, #editorial-frame-overlay, .page-frame {
+  position: fixed;
+  inset: 6px;
+  border: 1.5px solid rgba(139, 22, 43, 0.3);
+  border-radius: 12px;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+@media (min-width: 768px) {
+  .editorial-frame-overlay, #editorial-frame-overlay, .page-frame {
+    inset: 1rem;
+  }
+}
+
+.floating-gold-frame {
+  position: absolute;
+  inset: 0.75rem;
+  border: 2px solid #EAD79D;
+  pointer-events: none;
+  z-index: 20;
+  border-radius: 8px;
+}
+
+.layered-lines {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  width: 100%;
+  height: 100%;
+  border: 1px solid #8B162B;
+  opacity: 0.12;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 12px;
+}
+
+.editorial-container {
+  position: relative;
+  background-color: #ffffff;
+  border: 1px solid #E8DFD3;
+  border-radius: 12px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.editorial-container:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px -5px rgba(139, 22, 43, 0.08);
+}
+
+/* Custom editorial scrollbar con nueva paleta */
+::-webkit-scrollbar {
+  width: 5px;
+}
+::-webkit-scrollbar-track {
+  background: #F9F6EE;
+}
+::-webkit-scrollbar-thumb {
+  background: #8B162B;
+  border-radius: 4px;
+}
+
+/* Luxury glass pills */
+.glass-pill {
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 9999px;
+}
+
+.navbar-pill {
+  border-radius: 9999px;
+  box-shadow: 0 20px 45px -10px rgba(139, 22, 43, 0.2);
+}
+
+/* System-wide rule: all luxury cards and buttons default to shadow-2xl */
+.card-luxury {
+  box-shadow: 0 25px 50px -12px rgba(43, 26, 30, 0.15);
+}
+
+.bento-glass {
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.brush-highlight {
+  position: relative;
+  z-index: 1;
+}
+.brush-highlight::after {
+  content: "";
+  position: absolute;
+  left: -5%;
+  right: -5%;
+  bottom: 0%;
+  height: 45%;
+  background-color: #EAD79D;
+  z-index: -1;
+  opacity: 0.65;
+  filter: blur(1px);
+  clip-path: polygon(
+    2% 20%, 5% 10%, 15% 15%, 25% 5%, 35% 12%, 45% 3%, 55% 10%, 65% 5%, 75% 14%, 85% 2%, 98% 15%,
+    100% 85%, 92% 95%, 82% 88%, 72% 98%, 62% 90%, 52% 96%, 42% 87%, 32% 94%, 22% 85%, 10% 98%, 0% 80%
+  );
+  transform: rotate(-0.5deg);
+}
+
+/* Hairline borders con Vino y Acento */
+.hairline-border {
+  border: 0.5px solid rgba(139, 22, 43, 0.15);
+}
+.hairline-border-gold {
+  border: 0.5px solid rgba(234, 215, 157, 0.7);
+}
+
+/* Premium Slider styling for Commission Calculator */
+input[type=range].premium-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 20px;
+  background: transparent;
+  cursor: pointer;
+  margin: 0;
+  padding: 0;
+  display: block;
+}
+input[type=range].premium-slider:focus {
+  outline: none;
+}
+input[type=range].premium-slider::-webkit-slider-runnable-track {
+  width: 100%;
+  height: 1.5px;
+  cursor: pointer;
+  background: rgba(139, 22, 43, 0.2);
+  border-radius: 1px;
+}
+input[type=range].premium-slider::-moz-range-track {
+  width: 100%;
+  height: 1.5px;
+  cursor: pointer;
+  background: rgba(139, 22, 43, 0.2);
+  border-radius: 1px;
+}
+input[type=range].premium-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 15px;
+  width: 15px;
+  border-radius: 50%;
+  background: #8B162B;
+  cursor: pointer;
+  margin-top: -6.75px;
+  box-shadow: 0 0 10px 1px rgba(139, 22, 43, 0.35);
+  border: none;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+input[type=range].premium-slider:hover::-webkit-slider-thumb,
+input[type=range].premium-slider:active::-webkit-slider-thumb {
+  transform: scale(1.15);
+  box-shadow: 0 0 14px 2px rgba(139, 22, 43, 0.45);
+}
+input[type=range].premium-slider::-moz-range-thumb {
+  height: 15px;
+  width: 15px;
+  border-radius: 50%;
+  background: #8B162B;
+  cursor: pointer;
+  border: none;
+  box-shadow: 0 0 10px 1px rgba(139, 22, 43, 0.35);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+input[type=range].premium-slider:hover::-moz-range-thumb,
+input[type=range].premium-slider:active::-moz-range-thumb {
+  transform: scale(1.15);
+  box-shadow: 0 0 14px 2px rgba(139, 22, 43, 0.45);
+}
+
+/* Badges de Categoría y Tags según Brand Guide */
+.badge-popular {
+  background-color: #EAD79D;
+  color: #4A3B18;
+}
+.badge-experiencia {
+  background-color: #BDD5EB;
+  color: #1E3752;
+}
+.badge-hogar {
+  background-color: #B8C4AF;
+  color: #293822;
+}
+.badge-futuro {
+  background-color: #E7C1C3;
+  color: #54252B;
+}
+.badge-durazno {
+  background-color: #F4A78D;
+  color: #54251B;
+}
+
+/* Estilo distintivo para la coma de ConAmor, */
+.brand-comma {
+  color: #8B162B;
+  font-family: var(--font-serif);
+  font-style: normal;
+  display: inline-block;
+}
