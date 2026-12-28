@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect, Suspense } from "react";
+import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -15,8 +16,7 @@ interface CelebrationCardItem {
   defaultCover: string;
 }
 
-const HERO_BG_IMAGE =
-  "https://lh3.googleusercontent.com/aida-public/AB6AXuDEGfhBNwdPPXf40CUaFjlmf2CzNazd6Y6AmBmndQkAbebrNC_XtN1WIFne9tRKGD_8-1zN_rB8Zyf5mBZUlj853vGUP5x4laR7J-p9NjGEJVq7BjFWzOJkOxpqfO6jpLNccaZRLgX08-AlaxUiY48hDKr-nPVFGix46KD1LTRcHAnZfdRNjNekWNX5K-pP-5GLU_74xqWXaEeLsfZ-cvRu8ICSClpkch-X4TQs2QK-ETFl9mIbbGcFbZu76-xuwwqGh2mqHsFfG3w";
+const HERO_BG_IMAGE = "/images/crear-evento-hero.jpg";
 
 const CELEBRATION_CARDS: CelebrationCardItem[] = [
   {
@@ -242,15 +242,18 @@ function CrearEventoForm() {
           aria-labelledby="crear-evento-hero-title"
           className="relative min-h-[100dvh] flex items-center overflow-hidden pt-28 pb-10 md:pt-32 md:pb-12"
         >
-          {/* Sun-drenched Garden Reception Photography + Subtle Contrast Vignette */}
+          {/* Young Wedding Couple Celebrating at Reception Party + Subtle Contrast Vignette */}
           <div className="absolute inset-0 z-0">
-            <img
+            <Image
               src={HERO_BG_IMAGE}
-              alt="Recepción de celebración al aire libre en jardín floral iluminado por el sol"
-              className="w-full h-full object-cover object-center"
+              alt="Pareja de novios jóvenes riendo y bailando en la fiesta de su boda"
+              fill
+              priority
+              sizes="100vw"
+              className="object-cover object-center"
             />
             <div
-              className="absolute inset-0 bg-gradient-to-r from-negro-profundo/50 via-negro-profundo/20 to-negro-profundo/30"
+              className="absolute inset-0 bg-gradient-to-r from-negro-profundo/50 via-transparent to-negro-profundo/30"
               aria-hidden="true"
             />
           </div>
