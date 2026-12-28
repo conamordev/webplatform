@@ -185,7 +185,7 @@ export default function Footer() {
               <ul className="space-y-3.5 font-sans text-[11px] uppercase tracking-[0.2em] text-white/85">
                 <li>
                   <Link
-                    href="/contacto"
+                    href="/ayuda"
                     className="hover:text-white transition-colors block"
                   >
                     Ayuda

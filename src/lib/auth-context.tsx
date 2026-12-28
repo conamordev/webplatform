@@ -38,7 +38,7 @@ export interface EventData {
   id: string;
   slug: string;
   title: string;
-  type: "Boda" | "Baby Shower" | "Cumpleaños" | "Bautizo" | "Networking" | "Evento Privado" | "Otro";
+  type: "Boda" | "Baby Shower" | "Cumpleaños" | "Bautizo" | "Aniversario" | "Graduación" | "Networking" | "Evento Privado" | "Otro";
   hostNames: string;
   coHosts?: string;
   brandTitle?: string;
