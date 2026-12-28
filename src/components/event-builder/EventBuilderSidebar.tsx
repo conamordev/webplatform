@@ -36,7 +36,7 @@ export default function EventBuilderSidebar({
 }: EventBuilderSidebarProps) {
   const [configOpen, setConfigOpen] = useState(true);
   const [webOpen, setWebOpen] = useState(true);
-  const [styleOpen, setStyleOpen] = useState(false);
+  const [styleOpen, setStyleOpen] = useState(true);
 
   const isConfigActive = activeTab === "info" || activeTab === "hosts";
   const isWebActive = activeTab === "web-details";
@@ -211,7 +211,10 @@ export default function EventBuilderSidebar({
                               key={pal.id}
                               type="button"
                               title={pal.name}
-                              onClick={() => onSelectPalette(pal.id)}
+                              onClick={() => {
+                                onSelectTab("web-details");
+                                onSelectPalette(pal.id);
+                              }}
                               className={`flex items-center justify-center p-1.5 rounded-full transition-all cursor-pointer ${
                                 selected
                                   ? "border-2 border-primary bg-white shadow-sm"
@@ -245,32 +248,45 @@ export default function EventBuilderSidebar({
                       <div className="grid grid-cols-1 gap-2">
                         {FONT_OPTIONS.map((font) => {
                           const selected = fontId === font.id;
-                          const previewClass =
-                            font.id === "serif"
-                              ? "font-serif"
-                              : font.id === "sans"
-                                ? "font-sans uppercase"
-                                : "font-serif italic";
+                          const previewStyle: React.CSSProperties =
+                            font.id === "sans"
+                              ? {
+                                  fontFamily: 'var(--font-sans), "Montserrat", sans-serif',
+                                  fontStyle: "normal",
+                                  textTransform: "uppercase",
+                                }
+                              : font.id === "italic"
+                                ? {
+                                    fontFamily: 'var(--font-serif), "Playfair Display", Georgia, serif',
+                                    fontStyle: "italic",
+                                  }
+                                : {
+                                    fontFamily: 'var(--font-serif), "Playfair Display", Georgia, serif',
+                                    fontStyle: "normal",
+                                  };
 
                           return (
                             <button
                               key={font.id}
                               type="button"
-                              onClick={() => onSelectFont(font.id)}
-                              className={`p-2 text-left rounded-lg border transition-all cursor-pointer bg-white ${
+                              onClick={() => {
+                                onSelectTab("web-details");
+                                onSelectFont(font.id);
+                              }}
+                              className={`p-2.5 text-left rounded-lg border transition-all cursor-pointer bg-white ${
                                 selected
-                                  ? "border-primary shadow-sm opacity-100"
-                                  : "border-muted-border opacity-60 hover:opacity-100"
+                                  ? "border-primary ring-2 ring-primary/20 shadow-sm opacity-100"
+                                  : "border-muted-border opacity-70 hover:opacity-100"
                               }`}
                             >
+                              <span className="block text-[9px] font-sans font-bold uppercase tracking-wider text-primary mb-1">
+                                {font.label}
+                              </span>
                               <p
-                                className={`text-[9px] leading-tight truncate text-on-surface ${previewClass}`}
+                                className="text-[11px] leading-tight truncate text-on-surface"
+                                style={previewStyle}
                               >
-                                ABCDEFGH....
-                                <br />
-                                abcdefgh....
-                                <br />
-                                1234567890
+                                Sofía &amp; Mateo · 2026
                               </p>
                             </button>
                           );

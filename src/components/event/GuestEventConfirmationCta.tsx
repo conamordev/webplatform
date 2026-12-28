@@ -1,5 +1,6 @@
 import React from "react";
 import { EventData } from "@/lib/auth-context";
+import { getEventThemeVars } from "@/lib/event-theme";
 
 interface GuestEventConfirmationCtaProps {
   event: EventData;
@@ -10,6 +11,11 @@ export default function GuestEventConfirmationCta({
   event,
   onConfirmClick,
 }: GuestEventConfirmationCtaProps) {
+  const { headingStyle } = getEventThemeVars(
+    event.primaryColor,
+    event.typography
+  );
+
   const quote =
     event.closingQuote ||
     '"Que este día sea el fiel reflejo de la belleza que compartimos juntos y el inicio de una eternidad rodeados de vuestro cariño."';
@@ -23,7 +29,7 @@ export default function GuestEventConfirmationCta({
         {/* Tarjeta blanca con marco dorado interior */}
         <div className="relative z-10 bg-white border border-[#D9D4B5] rounded-xl p-10 sm:p-16 md:p-20 shadow-2xl transition-transform duration-200 group-hover:-translate-y-0.5">
           {/* Marco dorado interior */}
-          <div className="absolute inset-3 sm:inset-4 border-2 border-[#E9D08C] rounded-lg pointer-events-none" />
+          <div className="absolute inset-3 sm:inset-4 border-2 border-accent-gold rounded-lg pointer-events-none" />
 
           <div className="relative z-10 flex flex-col items-center">
             <span
@@ -33,7 +39,10 @@ export default function GuestEventConfirmationCta({
               favorite
             </span>
 
-            <h2 className="font-serif text-primary text-3xl sm:text-4xl md:text-5xl font-normal mb-5">
+            <h2
+              className="text-primary text-3xl sm:text-4xl md:text-5xl font-normal mb-5"
+              style={headingStyle}
+            >
               Esperamos verles pronto
             </h2>
 

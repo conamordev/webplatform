@@ -1,16 +1,28 @@
 "use client";
 
-import React, { useState } from "react";
-import { useRouter } from "next/navigation";
+import React, { Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
 import AuthEditorialShell, {
   AUTH_INPUT_CLASS,
   AUTH_LABEL_CLASS,
 } from "@/components/auth/AuthEditorialShell";
 
-export default function IniciarSesionPage() {
+function IniciarSesionContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { login, loginSocial } = useAuth();
+
+  const rawNext = searchParams.get("next");
+  const redirectTo =
+    rawNext && rawNext.startsWith("/") && !rawNext.startsWith("//")
+      ? rawNext
+      : "/perfil";
+
+  const registerHref = rawNext
+    ? `/registro?next=${encodeURIComponent(redirectTo)}`
+    : "/registro";
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -32,7 +44,7 @@ export default function IniciarSesionPage() {
         setLoading(false);
         return;
       }
-      router.push("/perfil");
+      router.push(redirectTo);
     } catch (err: any) {
       setError(err?.message || "Error al iniciar sesión");
     } finally {
@@ -42,7 +54,7 @@ export default function IniciarSesionPage() {
 
   const handleSocial = async (provider: "google" | "facebook") => {
     setError("");
-    const res = await loginSocial(provider, "/perfil");
+    const res = await loginSocial(provider, redirectTo);
     if (!res.success) {
       setError(
         res.error?.includes("provider is not enabled")
@@ -52,7 +64,7 @@ export default function IniciarSesionPage() {
       return;
     }
     if (!res.redirecting) {
-      router.push("/perfil");
+      router.push(redirectTo);
     }
   };
 
@@ -77,7 +89,7 @@ export default function IniciarSesionPage() {
       error={error}
       footerPrompt="¿No tienes una cuenta?"
       footerLinkLabel="Regístrate aquí"
-      footerLinkHref="/registro"
+      footerLinkHref={registerHref}
       modal={
         resetModal ? (
           <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
@@ -170,5 +182,13 @@ export default function IniciarSesionPage() {
         </button>
       </form>
     </AuthEditorialShell>
+  );
+}
+
+export default function IniciarSesionPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-background" />}>
+      <IniciarSesionContent />
+    </Suspense>
   );
 }

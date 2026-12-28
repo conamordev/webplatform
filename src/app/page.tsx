@@ -15,8 +15,12 @@ import { useAuth } from "@/lib/auth-context";
 export default function HomePage() {
   const { isLoggedIn, user, events } = useAuth();
 
+  // Split events by role
+  const hostEvents = events.filter((e) => e.isHost);
+  const guestEvents = events.filter((e) => !e.isHost);
+
   // Active event for logged in countdown
-  const upcomingEvent = events[0];
+  const upcomingEvent = hostEvents[0] || events[0];
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-on-surface">
@@ -170,7 +174,7 @@ export default function HomePage() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              {events.map((evt) => (
+              {hostEvents.map((evt) => (
                 <div
                   key={evt.id}
                   className="bg-white rounded-3xl overflow-hidden border border-muted-border shadow-2xl hover:shadow-2xl transition-all duration-300 flex flex-col group"
@@ -186,13 +190,11 @@ export default function HomePage() {
                         {evt.type}
                       </span>
                     </div>
-                    {evt.isHost && (
-                      <div className="absolute top-4 right-4">
-                        <span className="px-3 py-1 rounded-full bg-accent-gold text-ink-black font-sans text-[10px] uppercase tracking-widest font-bold shadow-2xl">
-                          Anfitrión
-                        </span>
-                      </div>
-                    )}
+                    <div className="absolute top-4 right-4">
+                      <span className="px-3 py-1 rounded-full bg-accent-gold text-ink-black font-sans text-[10px] uppercase tracking-widest font-bold shadow-2xl">
+                        Anfitrión
+                      </span>
+                    </div>
                   </div>
 
                   <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
@@ -246,6 +248,91 @@ export default function HomePage() {
                   </div>
                 </div>
               ))}
+            </div>
+
+            {/* Eventos a los que fui invitado */}
+            <div className="mt-16 pt-12 border-t border-muted-border">
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-8 gap-4">
+                <div>
+                  <span className="font-sans text-xs text-accent-gold font-bold uppercase tracking-[0.3em] block mb-2">
+                    Invitaciones
+                  </span>
+                  <h3 className="font-serif text-2xl sm:text-3xl font-bold text-on-surface">
+                    Eventos a los que fui Invitado
+                  </h3>
+                </div>
+                <Link
+                  href="/buscar-eventos"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-primary text-primary hover:bg-primary hover:text-white font-sans text-xs uppercase tracking-widest font-semibold transition-all"
+                >
+                  <span className="material-symbols-outlined text-base">search</span>
+                  <span>Buscar Evento</span>
+                </Link>
+              </div>
+
+              {guestEvents.length > 0 ? (
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                  {guestEvents.map((evt) => (
+                    <div
+                      key={evt.id}
+                      className="bg-white rounded-3xl overflow-hidden border border-muted-border shadow-2xl transition-all duration-300 flex flex-col group"
+                    >
+                      <div className="relative h-56 overflow-hidden">
+                        <img
+                          src={evt.coverImage}
+                          alt={evt.title}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                        />
+                        <div className="absolute top-4 left-4">
+                          <span className="px-3.5 py-1 rounded-full bg-black/60 backdrop-blur-md text-white font-sans text-[10px] uppercase tracking-widest font-semibold shadow-2xl">
+                            {evt.type}
+                          </span>
+                        </div>
+                        <div className="absolute top-4 right-4">
+                          <span className="px-3 py-1 rounded-full bg-white/90 text-primary font-sans text-[10px] uppercase tracking-widest font-bold shadow-2xl">
+                            Invitado
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
+                        <div>
+                          <span className="text-[11px] font-sans text-secondary font-semibold uppercase tracking-wider block mb-1">
+                            {evt.date}
+                          </span>
+                          <h4 className="font-serif text-xl font-bold text-ink-black line-clamp-1">
+                            {evt.title}
+                          </h4>
+                          <p className="text-xs text-on-surface-variant font-body line-clamp-2 mt-1">
+                            {evt.locationName} — {evt.city}
+                          </p>
+                        </div>
+
+                        <div className="pt-2">
+                          <Link
+                            href={`/evento/${evt.slug}`}
+                            className="w-full block text-center py-2.5 rounded-xl bg-primary text-white hover:bg-primary-container font-sans text-xs uppercase tracking-widest font-semibold transition-all shadow-2xl"
+                          >
+                            Abrir Mesa &amp; RSVP
+                          </Link>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="p-10 rounded-3xl border border-dashed border-muted-border bg-white/60 text-center space-y-3">
+                  <p className="font-body text-sm text-on-surface-variant italic">
+                    Aún no tienes eventos registrados como invitado.
+                  </p>
+                  <Link
+                    href="/buscar-eventos"
+                    className="inline-block text-xs font-sans font-bold uppercase tracking-widest text-primary underline hover:opacity-80"
+                  >
+                    Explorar eventos activos
+                  </Link>
+                </div>
+              )}
             </div>
           </section>
         )}

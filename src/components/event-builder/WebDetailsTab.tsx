@@ -2,7 +2,17 @@
 
 import React, { useState } from "react";
 import ImageUploadDropzone from "@/components/ui/ImageUploadDropzone";
-import { DEFAULT_DRESS_CODE_IMAGE, EventDraft } from "./types";
+import {
+  COLOR_PALETTES,
+  DEFAULT_DRESS_CODE_IMAGE,
+  EventDraft,
+  FONT_OPTIONS,
+} from "./types";
+import {
+  getEventThemeVars,
+  resolvePaletteById,
+  resolveTypographyById,
+} from "@/lib/event-theme";
 
 interface WebDetailsTabProps {
   draft: EventDraft;
@@ -80,8 +90,101 @@ export default function WebDetailsTab({
       "México"
   );
 
+  const selectedPalette = resolvePaletteById(draft.paletteId);
+  const selectedTypo = resolveTypographyById(draft.fontId);
+  const { containerStyle, headingStyle } = getEventThemeVars(
+    selectedPalette.primary,
+    selectedTypo.typographyName
+  );
+
   return (
-    <div className="space-y-12">
+    <div className="space-y-12" style={containerStyle}>
+      {/* Active Style Banner + Quick Controls (especially helpful on mobile & visual feedback on desktop) */}
+      <div className="bg-white/90 border border-muted-border rounded-xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-sm">
+        <div className="flex flex-wrap items-center gap-3">
+          <span
+            className="w-5 h-5 rounded-full border border-white shadow-sm shrink-0"
+            style={{ backgroundColor: selectedPalette.primary }}
+          />
+          <span
+            className="w-5 h-5 rounded-full border border-white shadow-sm -ml-4 shrink-0"
+            style={{ backgroundColor: selectedPalette.accent }}
+          />
+          <div>
+            <p className="font-sans text-[10px] font-bold uppercase tracking-[0.2em] text-on-surface-variant">
+              Estilo aplicado a tu sitio web
+            </p>
+            <p className="font-sans text-xs font-semibold text-primary">
+              Paleta: {selectedPalette.name} · Tipografía: {selectedTypo.label}
+            </p>
+          </div>
+        </div>
+
+        {/* Inline quick pickers (always accessible on mobile & desktop) */}
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex items-center gap-1.5">
+            {COLOR_PALETTES.map((pal) => {
+              const active = draft.paletteId === pal.id;
+              return (
+                <button
+                  key={pal.id}
+                  type="button"
+                  title={pal.name}
+                  onClick={() => onUpdateDraft({ paletteId: pal.id })}
+                  className={`w-7 h-7 rounded-full flex items-center justify-center transition-all cursor-pointer ${
+                    active
+                      ? "ring-2 ring-offset-2 ring-primary scale-105"
+                      : "opacity-75 hover:opacity-100"
+                  }`}
+                  style={{ backgroundColor: pal.primary }}
+                >
+                  <span
+                    className="w-2.5 h-2.5 rounded-full"
+                    style={{ backgroundColor: pal.accent }}
+                  />
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="h-5 w-px bg-muted-border hidden sm:block" />
+
+          <div className="flex items-center gap-1.5">
+            {FONT_OPTIONS.map((font) => {
+              const active = draft.fontId === font.id;
+              return (
+                <button
+                  key={font.id}
+                  type="button"
+                  onClick={() => onUpdateDraft({ fontId: font.id })}
+                  className={`px-3 py-1.5 rounded-lg text-[11px] border transition-all cursor-pointer ${
+                    active
+                      ? "bg-primary text-white border-primary font-semibold shadow-sm"
+                      : "bg-white text-on-surface-variant border-muted-border hover:border-primary"
+                  }`}
+                  style={
+                    font.id === "sans"
+                      ? { fontFamily: 'var(--font-sans), "Montserrat", sans-serif' }
+                      : font.id === "italic"
+                        ? {
+                            fontFamily:
+                              'var(--font-serif), "Playfair Display", Georgia, serif',
+                            fontStyle: "italic",
+                          }
+                        : {
+                            fontFamily:
+                              'var(--font-serif), "Playfair Display", Georgia, serif',
+                          }
+                  }
+                >
+                  {font.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
       {/* 1. PORTADA PRINCIPAL (View / Edit Mode) */}
       <section className="relative z-10">
         <div className="layered-lines" />
@@ -95,7 +198,10 @@ export default function WebDetailsTab({
                     <p className="font-sans text-xs font-semibold uppercase text-accent-gold tracking-[0.2em]">
                       Portada Principal
                     </p>
-                    <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-primary italic leading-tight">
+                    <h2
+                      className="text-3xl sm:text-4xl lg:text-5xl font-bold text-primary leading-tight"
+                      style={headingStyle}
+                    >
                       {draft.displayTitle}
                     </h2>
                   </div>
@@ -217,7 +323,10 @@ export default function WebDetailsTab({
 
       {/* Section Divider */}
       <div className="relative py-4">
-        <h3 className="font-serif text-2xl sm:text-3xl font-semibold text-primary bg-background pr-6 inline-block relative z-10">
+        <h3
+          className="text-2xl sm:text-3xl font-semibold text-primary bg-background pr-6 inline-block relative z-10"
+          style={headingStyle}
+        >
           Más detalles del evento
         </h3>
         <div className="absolute top-1/2 left-0 w-full h-[1px] bg-primary/20 -z-0" />
@@ -236,7 +345,10 @@ export default function WebDetailsTab({
                     <p className="font-sans text-xs font-semibold uppercase text-accent-gold tracking-[0.2em]">
                       Ubicación del evento
                     </p>
-                    <h4 className="font-serif text-3xl sm:text-4xl font-bold text-primary italic">
+                    <h4
+                      className="text-3xl sm:text-4xl font-bold text-primary"
+                      style={headingStyle}
+                    >
                       Dirección
                     </h4>
                     <p className="font-body text-base sm:text-lg text-on-surface-variant leading-relaxed italic max-w-md">
@@ -385,7 +497,10 @@ export default function WebDetailsTab({
                     <p className="font-sans text-xs font-semibold uppercase text-accent-gold tracking-[0.2em]">
                       Código de Vestimenta
                     </p>
-                    <h4 className="font-serif text-3xl sm:text-4xl font-bold text-primary italic">
+                    <h4
+                      className="text-3xl sm:text-4xl font-bold text-primary"
+                      style={headingStyle}
+                    >
                       Dress Code
                     </h4>
                   </div>

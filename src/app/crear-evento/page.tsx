@@ -4,10 +4,9 @@ import React, { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { EventData } from "@/lib/auth-context";
+import { EventData, useAuth } from "@/lib/auth-context";
 
-const HERO_BG =
-  "https://lh3.googleusercontent.com/aida-public/AB6AXuDEGfhBNwdPPXf40CUaFjlmf2CzNazd6Y6AmBmndQkAbebrNC_XtN1WIFne9tRKGD_8-1zN_rB8Zyf5mBZUlj853vGUP5x4laR7J-p9NjGEJVq7BjFWzOJkOxpqfO6jpLNccaZRLgX08-AlaxUiY48hDKr-nPVFGix46KD1LTRcHAnZfdRNjNekWNX5K-pP-5GLU_74xqWXaEeLsfZ-cvRu8ICSClpkch-X4TQs2QK-ETFl9mIbbGcFbZu76-xuwwqGh2mqHsFfG3w";
+const HERO_BG = "/images/crear-evento-hero.jpg";
 
 const CELEBRATION_CARDS: {
   type: EventData["type"];
@@ -75,6 +74,7 @@ const INFINITE_CARDS = [
 
 export default function CrearEventoPage() {
   const router = useRouter();
+  const { isLoggedIn } = useAuth();
   const carouselRef = useRef<HTMLDivElement>(null);
   const isAdjustingRef = useRef(false);
 
@@ -115,9 +115,16 @@ export default function CrearEventoPage() {
   };
 
   const handleSelectCelebration = (eventType: EventData["type"]) => {
-    router.push(
-      `/crear-evento/configuracion?tipo=${encodeURIComponent(eventType)}`
-    );
+    const destination = `/crear-evento/configuracion?tipo=${encodeURIComponent(
+      eventType
+    )}`;
+
+    if (!isLoggedIn) {
+      router.push(`/iniciar-sesion?next=${encodeURIComponent(destination)}`);
+      return;
+    }
+
+    router.push(destination);
   };
 
   return (

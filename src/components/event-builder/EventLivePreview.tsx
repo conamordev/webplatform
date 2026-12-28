@@ -7,6 +7,7 @@ import {
   EventDraft,
   formatIsoDateToSpanish,
 } from "./types";
+import { getEventThemeVars, resolveTypographyById } from "@/lib/event-theme";
 import PreviewGiftsView from "./PreviewGiftsView";
 import PreviewGiftCheckoutView, {
   CheckoutPayload,
@@ -34,6 +35,11 @@ export default function EventLivePreview({
 }: EventLivePreviewProps) {
   const palette =
     COLOR_PALETTES.find((p) => p.id === draft.paletteId) || COLOR_PALETTES[0];
+  const selectedTypo = resolveTypographyById(draft.fontId);
+  const { containerStyle, headingStyle } = getEventThemeVars(
+    palette.primary,
+    selectedTypo.typographyName
+  );
 
   const [activeView, setActiveView] = useState<PreviewView>(initialView);
   const [selectedGift, setSelectedGift] = useState<Gift | null>(null);
@@ -101,7 +107,10 @@ export default function EventLivePreview({
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-background text-on-surface relative overflow-x-hidden">
+    <div
+      className="min-h-screen flex flex-col bg-background text-on-surface relative overflow-x-hidden"
+      style={containerStyle}
+    >
       {/* Preview Floating Navbar */}
       <header className="fixed top-4 md:top-6 left-4 md:left-12 right-4 md:right-12 z-[70]">
         <nav
@@ -216,6 +225,7 @@ export default function EventLivePreview({
               <div className="absolute inset-0 bg-black/35 flex flex-col items-center justify-center text-center px-4">
                 <h1
                   className={`text-white ${headingFontClass} text-5xl sm:text-7xl md:text-[110px] lg:text-[130px] leading-tight mb-3 drop-shadow-2xl`}
+                  style={headingStyle}
                 >
                   {nameParts ? (
                     <>

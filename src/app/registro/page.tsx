@@ -1,17 +1,28 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { Suspense, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
 import AuthEditorialShell, {
   AUTH_INPUT_CLASS,
   AUTH_LABEL_CLASS,
 } from "@/components/auth/AuthEditorialShell";
 
-export default function RegistroPage() {
+function RegistroContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { signUp, loginSocial } = useAuth();
+
+  const rawNext = searchParams.get("next");
+  const redirectTo =
+    rawNext && rawNext.startsWith("/") && !rawNext.startsWith("//")
+      ? rawNext
+      : "/crear-evento";
+
+  const loginHref = rawNext
+    ? `/iniciar-sesion?next=${encodeURIComponent(redirectTo)}`
+    : "/iniciar-sesion";
 
   const [form, setForm] = useState({
     name: "",
@@ -53,12 +64,12 @@ export default function RegistroPage() {
       return;
     }
 
-    router.push("/crear-evento");
+    router.push(redirectTo);
   };
 
   const handleSocial = async (provider: "google" | "facebook") => {
     setError("");
-    const res = await loginSocial(provider, "/crear-evento");
+    const res = await loginSocial(provider, redirectTo);
     if (!res.success) {
       setError(
         res.error?.includes("provider is not enabled")
@@ -68,7 +79,7 @@ export default function RegistroPage() {
       return;
     }
     if (!res.redirecting) {
-      router.push("/crear-evento");
+      router.push(redirectTo);
     }
   };
 
@@ -85,7 +96,7 @@ export default function RegistroPage() {
       error={error}
       footerPrompt="¿Ya creaste una cuenta?"
       footerLinkLabel="Inicia sesión"
-      footerLinkHref="/iniciar-sesion"
+      footerLinkHref={loginHref}
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -222,5 +233,13 @@ export default function RegistroPage() {
         </button>
       </form>
     </AuthEditorialShell>
+  );
+}
+
+export default function RegistroPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-background" />}>
+      <RegistroContent />
+    </Suspense>
   );
 }

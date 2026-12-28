@@ -466,8 +466,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }));
 
         const existingSlugs = new Set(formatted.map((ev) => ev.slug));
-        const fallbackDemos = INITIAL_EVENTS.filter((ev) => !existingSlugs.has(ev.slug));
-        setEvents([...formatted, ...fallbackDemos]);
+        let localOnlyEvents: EventData[] = [];
+        try {
+          const savedRaw = localStorage.getItem("conamor_events");
+          if (savedRaw) {
+            const parsed: EventData[] = JSON.parse(savedRaw);
+            localOnlyEvents = parsed.filter((ev) => !existingSlugs.has(ev.slug));
+          }
+        } catch {
+          // ignore
+        }
+        const mergedSlugs = new Set([
+          ...existingSlugs,
+          ...localOnlyEvents.map((ev) => ev.slug),
+        ]);
+        const fallbackDemos = INITIAL_EVENTS.filter(
+          (ev) => !mergedSlugs.has(ev.slug)
+        );
+        setEvents([...localOnlyEvents, ...formatted, ...fallbackDemos]);
       }
     } catch (err) {
       console.error("Error loading Supabase events:", err);
@@ -758,6 +774,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       coverImage:
         data.coverImage ||
         "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=2000&q=80",
+      mapImage: data.mapImage,
+      dressCodeImage: data.dressCodeImage,
+      countdownTargetDate: data.countdownTargetDate,
       story: data.story || "Los esperamos para celebrar juntos este día tan especial.",
       dressCode: data.dressCode || "Formal",
       itinerary: data.itinerary || [

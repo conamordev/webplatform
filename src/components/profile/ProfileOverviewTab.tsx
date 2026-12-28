@@ -23,7 +23,12 @@ export default function ProfileOverviewTab({
   totalRecaudado,
   onGoToBank,
 }: ProfileOverviewTabProps) {
-  const [addedGuests, setAddedGuests] = useState<GuestRow[]>([]);
+  const [selectedEventId, setSelectedEventId] = useState<string>(
+    hostEvents[0]?.id || ""
+  );
+  const [addedGuestsByEvent, setAddedGuestsByEvent] = useState<
+    Record<string, GuestRow[]>
+  >({});
   const [showAddGuest, setShowAddGuest] = useState(false);
   const [newGuestName, setNewGuestName] = useState("");
   const [newGuestEmail, setNewGuestEmail] = useState("");
@@ -32,65 +37,84 @@ export default function ProfileOverviewTab({
   );
   const [selectedGuest, setSelectedGuest] = useState<GuestRow | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const [withdrawalRequested, setWithdrawalRequested] = useState(false);
+  const [withdrawalRequestedByEvent, setWithdrawalRequestedByEvent] = useState<
+    Record<string, boolean>
+  >({});
+
+  const activeEvent = useMemo(() => {
+    if (hostEvents.length === 0) return null;
+    return (
+      hostEvents.find((ev) => ev.id === selectedEventId) || hostEvents[0]
+    );
+  }, [hostEvents, selectedEventId]);
+
+  const activeEventKey = activeEvent?.id || "default";
+  const addedGuests = addedGuestsByEvent[activeEventKey] || [];
+  const withdrawalRequested = Boolean(
+    withdrawalRequestedByEvent[activeEventKey]
+  );
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3500);
   };
 
+  const eventRecaudado = useMemo(() => {
+    if (!activeEvent) return totalRecaudado;
+    return activeEvent.gifts.reduce((sum, g) => sum + g.currentAmount, 0);
+  }, [activeEvent, totalRecaudado]);
+
   const confirmedCount = useMemo(() => {
-    const fromRsvps = hostEvents.reduce(
-      (sum, ev) =>
-        sum +
-        ev.rsvps
+    const fromRsvps = activeEvent
+      ? activeEvent.rsvps
           .filter((r) => r.attending)
-          .reduce((acc, r) => acc + (r.guestsCount || 1), 0),
-      0
-    );
+          .reduce((acc, r) => acc + (r.guestsCount || 1), 0)
+      : 0;
     const fromAdded = addedGuests.filter((g) => g.confirmed).length;
     return fromRsvps + fromAdded;
-  }, [hostEvents, addedGuests]);
+  }, [activeEvent, addedGuests]);
 
   const giftsReceivedCount = useMemo(() => {
-    return hostEvents.reduce(
-      (sum, ev) => sum + ev.gifts.filter((g) => g.currentAmount > 0).length,
-      0
-    );
-  }, [hostEvents]);
+    if (!activeEvent) return 0;
+    return activeEvent.gifts.filter((g) => g.currentAmount > 0).length;
+  }, [activeEvent]);
 
   const guestRows = useMemo<GuestRow[]>(() => {
-    const fromEvents: GuestRow[] = hostEvents.flatMap((ev) =>
-      ev.rsvps.map((r) => {
-        const matchingDed = ev.dedicatorias.find((d) =>
-          d.authorName.toLowerCase().includes(r.name.split(" ")[0].toLowerCase())
-        );
-        return {
-          id: r.id,
-          name: r.name,
-          confirmed: r.attending,
-          message: matchingDed ? `"${matchingDed.message}"` : "—",
-          email: r.email,
-          guestsCount: r.guestsCount,
-        };
-      })
-    );
+    const fromEvents: GuestRow[] = activeEvent
+      ? activeEvent.rsvps.map((r) => {
+          const matchingDed = activeEvent.dedicatorias.find((d) =>
+            d.authorName
+              .toLowerCase()
+              .includes(r.name.split(" ")[0].toLowerCase())
+          );
+          return {
+            id: r.id,
+            name: r.name,
+            confirmed: r.attending,
+            message: matchingDed ? `"${matchingDed.message}"` : "—",
+            email: r.email,
+            guestsCount: r.guestsCount,
+          };
+        })
+      : [];
 
-    const extraDeds: GuestRow[] = hostEvents.flatMap((ev) =>
-      ev.dedicatorias
-        .filter(
-          (d) =>
-            !fromEvents.some((f) =>
-              f.name.toLowerCase().includes(d.authorName.split(" ")[0].toLowerCase())
-            )
-        )
-        .map((d) => ({
-          id: d.id,
-          name: d.authorName,
-          confirmed: true,
-          message: `"${d.message}"`,
-        }))
-    );
+    const extraDeds: GuestRow[] = activeEvent
+      ? activeEvent.dedicatorias
+          .filter(
+            (d) =>
+              !fromEvents.some((f) =>
+                f.name
+                  .toLowerCase()
+                  .includes(d.authorName.split(" ")[0].toLowerCase())
+              )
+          )
+          .map((d) => ({
+            id: d.id,
+            name: d.authorName,
+            confirmed: true,
+            message: `"${d.message}"`,
+          }))
+      : [];
 
     const combined = [...addedGuests, ...fromEvents, ...extraDeds];
     if (combined.length > 0) return combined;
@@ -111,22 +135,23 @@ export default function ProfileOverviewTab({
         guestsCount: 1,
       },
     ];
-  }, [hostEvents, addedGuests]);
+  }, [activeEvent, addedGuests]);
 
   const handleAddGuest = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newGuestName.trim()) return;
-    setAddedGuests((prev) => [
-      {
-        id: `guest_${Date.now()}`,
-        name: newGuestName.trim(),
-        email: newGuestEmail.trim() || undefined,
-        confirmed: newGuestStatus === "confirmed",
-        message: "—",
-        guestsCount: 1,
-      },
+    const newGuest: GuestRow = {
+      id: `guest_${Date.now()}`,
+      name: newGuestName.trim(),
+      email: newGuestEmail.trim() || undefined,
+      confirmed: newGuestStatus === "confirmed",
+      message: "—",
+      guestsCount: 1,
+    };
+    setAddedGuestsByEvent((prev) => ({
       ...prev,
-    ]);
+      [activeEventKey]: [newGuest, ...(prev[activeEventKey] || [])],
+    }));
     setNewGuestName("");
     setNewGuestEmail("");
     setNewGuestStatus("pending");
@@ -135,14 +160,16 @@ export default function ProfileOverviewTab({
   };
 
   const handleSendInvitation = async () => {
-    const primarySlug = hostEvents[0]?.slug || "boda-erika-jose-luis";
+    const primarySlug = activeEvent?.slug || "boda-erika-jose-luis";
     const shareUrl =
       typeof window !== "undefined"
         ? `${window.location.origin}/evento/${primarySlug}`
         : `/evento/${primarySlug}`;
     try {
       await navigator.clipboard.writeText(shareUrl);
-      showToast("Enlace de invitación copiado para compartir con tus invitados.");
+      showToast(
+        "Enlace de invitación copiado para compartir con tus invitados."
+      );
     } catch {
       showToast("Enlace listo para compartir.");
     }
@@ -150,7 +177,7 @@ export default function ProfileOverviewTab({
 
   return (
     <div>
-      <div className="mb-10 md:mb-12 border-b border-muted-border pb-6 flex flex-col sm:flex-row justify-between sm:items-end gap-4">
+      <div className="mb-8 md:mb-10 border-b border-muted-border pb-6 flex flex-col sm:flex-row justify-between sm:items-end gap-4">
         <div>
           <h1 className="font-serif text-4xl sm:text-5xl text-primary italic font-bold leading-tight mb-2">
             Panel de Control
@@ -166,9 +193,56 @@ export default function ProfileOverviewTab({
         </div>
       </div>
 
+      {/* Selected Event Banner / Switcher */}
+      {activeEvent && (
+        <div className="mb-10 p-5 sm:p-6 rounded-xl border border-accent-gold/60 bg-surface-container-low/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="min-w-0">
+            <span className="font-sans text-[10px] font-bold uppercase tracking-[0.25em] text-accent-gold block mb-1">
+              Mostrando resumen del evento
+            </span>
+            <h2 className="font-serif text-2xl sm:text-3xl font-bold text-primary truncate">
+              {activeEvent.title}
+            </h2>
+            <p className="font-sans text-xs text-on-surface-variant mt-1">
+              {activeEvent.type} • {activeEvent.date}
+              {activeEvent.city ? ` • ${activeEvent.city}` : ""}
+            </p>
+          </div>
+
+          {hostEvents.length > 1 && (
+            <div className="shrink-0">
+              <label
+                htmlFor="overview-event-select"
+                className="block font-sans text-[10px] font-bold uppercase tracking-widest text-on-surface-variant mb-1.5"
+              >
+                Cambiar evento ({hostEvents.length})
+              </label>
+              <select
+                id="overview-event-select"
+                value={activeEvent.id}
+                onChange={(e) => {
+                  setSelectedEventId(e.target.value);
+                  setSelectedGuest(null);
+                  setShowAddGuest(false);
+                }}
+                className="w-full sm:w-64 bg-white border border-accent-gold rounded-lg px-3.5 py-2.5 font-sans text-xs font-semibold text-ink-black focus:outline-none focus:border-primary cursor-pointer"
+              >
+                {hostEvents.map((ev) => (
+                  <option key={ev.id} value={ev.id}>
+                    {ev.title}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+        </div>
+      )}
+
       {toastMessage && (
         <div className="mb-8 px-5 py-3.5 rounded-lg bg-surface-container-low border border-accent-gold text-xs font-sans font-semibold text-primary flex items-center gap-2">
-          <span className="material-symbols-outlined text-base">check_circle</span>
+          <span className="material-symbols-outlined text-base">
+            check_circle
+          </span>
           <span>{toastMessage}</span>
         </div>
       )}
@@ -207,7 +281,7 @@ export default function ProfileOverviewTab({
                 Dinero Recaudado
               </p>
               <p className="font-serif text-3xl sm:text-4xl text-primary italic font-bold">
-                ${totalRecaudado.toLocaleString("es-MX")}{" "}
+                ${eventRecaudado.toLocaleString("es-MX")}{" "}
                 <span className="text-base sm:text-lg font-normal">MXN</span>
               </p>
             </div>
@@ -411,7 +485,7 @@ export default function ProfileOverviewTab({
               </p>
               <p className="font-serif text-3xl sm:text-4xl text-primary italic font-bold mb-4">
                 $
-                {totalRecaudado.toLocaleString("es-MX", {
+                {eventRecaudado.toLocaleString("es-MX", {
                   minimumFractionDigits: 2,
                   maximumFractionDigits: 2,
                 })}
@@ -419,7 +493,10 @@ export default function ProfileOverviewTab({
               <button
                 type="button"
                 onClick={() => {
-                  setWithdrawalRequested(true);
+                  setWithdrawalRequestedByEvent((prev) => ({
+                    ...prev,
+                    [activeEventKey]: true,
+                  }));
                   showToast(
                     "Solicitud de retiro registrada. Recibirás tu transferencia en 3 a 5 días hábiles."
                   );
@@ -435,4 +512,3 @@ export default function ProfileOverviewTab({
     </div>
   );
 }
-

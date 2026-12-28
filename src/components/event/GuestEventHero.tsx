@@ -1,11 +1,17 @@
 import React from "react";
 import { EventData } from "@/lib/auth-context";
+import { getEventThemeVars } from "@/lib/event-theme";
 
 interface GuestEventHeroProps {
   event: EventData;
 }
 
 export default function GuestEventHero({ event }: GuestEventHeroProps) {
+  const { headingStyle } = getEventThemeVars(
+    event.primaryColor,
+    event.typography
+  );
+
   // Check if hostNames has an ampersand to italicize it
   const hasAmpersand = event.hostNames.includes("&");
   const nameParts = hasAmpersand
@@ -30,7 +36,10 @@ export default function GuestEventHero({ event }: GuestEventHeroProps) {
 
       {/* Superposición oscura editorial */}
       <div className="absolute inset-0 bg-black/35 flex flex-col items-center justify-center text-center px-4 sm:px-8">
-        <h1 className="text-white font-serif text-[48px] sm:text-[80px] md:text-[120px] lg:text-[140px] leading-[1.05] mb-3 drop-shadow-2xl">
+        <h1
+          className="text-white text-[48px] sm:text-[80px] md:text-[120px] lg:text-[140px] leading-[1.05] mb-3 drop-shadow-2xl"
+          style={headingStyle}
+        >
           {hasAmpersand ? (
             <>
               <span>{nameParts[0].trim()}</span>{" "}
