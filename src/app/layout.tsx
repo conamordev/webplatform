@@ -1,11 +1,18 @@
 import type { Metadata } from "next";
-import { Playfair_Display, Montserrat, Alex_Brush } from "next/font/google";
+import {
+  Playfair_Display,
+  Montserrat,
+  Alex_Brush,
+  Literata,
+  Libre_Franklin,
+} from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/lib/auth-context";
 
 // Tipografía para Títulos (estilo TAN Twinkle)
 const playfair = Playfair_Display({
   subsets: ["latin"],
+  style: ["normal", "italic"],
   variable: "--font-serif",
   display: "swap",
 });
@@ -25,6 +32,19 @@ const bristol = Alex_Brush({
   display: "swap",
 });
 
+const literata = Literata({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  variable: "--font-literata",
+  display: "swap",
+});
+
+const libreFranklin = Libre_Franklin({
+  subsets: ["latin"],
+  variable: "--font-libre-franklin",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: "ConAmor, | Mesa de Regalos Digital en México",
   description:
@@ -39,7 +59,7 @@ export default function RootLayout({
   return (
     <html
       lang="es-MX"
-      className={`${playfair.variable} ${montserrat.variable} ${bristol.variable} h-full antialiased`}
+      className={`${playfair.variable} ${montserrat.variable} ${bristol.variable} ${literata.variable} ${libreFranklin.variable} h-full antialiased`}
     >
       <head>
         <link

@@ -1,11 +1,17 @@
 import React from "react";
 import { EventData } from "@/lib/auth-context";
+import { getEventThemeVars } from "@/lib/event-theme";
 
 interface GuestEventDetailsProps {
   event: EventData;
 }
 
 export default function GuestEventDetails({ event }: GuestEventDetailsProps) {
+  const { headingStyle } = getEventThemeVars(
+    event.primaryColor,
+    event.typography
+  );
+
   const mapImage =
     event.mapImage ||
     "https://lh3.googleusercontent.com/aida-public/AB6AXuDWjF4jYpCyEgdh1UGg_YG9vXBwWscYnNV3d4nGIZea7m08NskFjZ1b4mwozfgltxAliF5KpgtybkuyFhNkE-0vV2SjrCwGjJ-KFWWlUokfBFWQAyK7k5YzuaXqg0Kfgh3K_hfcYgutgcC_pQV2fX4gtTTxrhJXa7He9_Kqj81TyTUT6Mrw6Gij16zzgXrlYNbvUYCgFnP7j1NIZ4nf_hx7iquNGNtoX0fH9RAvL4o2ezxQ_aeqQzX2dJveIX6eDi7Ng_ZFHHIqw08";
@@ -31,7 +37,10 @@ export default function GuestEventDetails({ event }: GuestEventDetailsProps) {
           <p className="text-accent-gold font-sans text-xs uppercase tracking-[0.25em] mb-3 font-semibold">
             Información Esencial
           </p>
-          <h2 className="font-serif text-3xl sm:text-5xl text-primary mb-5 font-normal">
+          <h2
+            className="text-3xl sm:text-5xl text-primary mb-5 font-normal"
+            style={headingStyle}
+          >
             Detalles del Evento
           </h2>
           <div className="w-24 h-px bg-accent-gold/60" />
@@ -45,7 +54,10 @@ export default function GuestEventDetails({ event }: GuestEventDetailsProps) {
               <span className="material-symbols-outlined text-primary text-3xl">
                 map
               </span>
-              <h3 className="font-serif text-2xl md:text-[28px] text-on-surface font-normal">
+              <h3
+                className="text-2xl md:text-[28px] text-on-surface font-normal"
+                style={headingStyle}
+              >
                 {venueTitle}
               </h3>
             </div>
@@ -57,7 +69,7 @@ export default function GuestEventDetails({ event }: GuestEventDetailsProps) {
               {/* Contenedor blanco principal con marco dorado interior */}
               <div className="relative z-10 bg-white border border-[#D9D4B5] rounded-xl h-[550px] p-4 sm:p-5 shadow-2xl transition-transform duration-200 group-hover:-translate-y-0.5">
                 {/* Marco dorado interior del contenedor blanco */}
-                <div className="absolute inset-2.5 sm:inset-3 border-2 border-[#E9D08C] rounded-lg pointer-events-none z-20" />
+                <div className="absolute inset-2.5 sm:inset-3 border-2 border-accent-gold rounded-lg pointer-events-none z-20" />
 
                 {/* Lienzo interior del mapa enmarcado */}
                 <div className="w-full h-full rounded-md overflow-hidden relative border border-stone-200 shadow-sm">
@@ -100,7 +112,10 @@ export default function GuestEventDetails({ event }: GuestEventDetailsProps) {
               <span className="material-symbols-outlined text-primary text-3xl">
                 styler
               </span>
-              <h3 className="font-serif text-2xl md:text-[28px] text-on-surface font-normal">
+              <h3
+                className="text-2xl md:text-[28px] text-on-surface font-normal"
+                style={headingStyle}
+              >
                 Código de Vestimenta
               </h3>
             </div>
@@ -112,7 +127,7 @@ export default function GuestEventDetails({ event }: GuestEventDetailsProps) {
               {/* Contenedor blanco principal con marco dorado interior */}
               <div className="relative z-10 bg-white border border-[#D9D4B5] rounded-xl h-[550px] p-4 sm:p-5 shadow-2xl transition-transform duration-200 group-hover:-translate-y-0.5">
                 {/* Marco dorado interior del contenedor blanco */}
-                <div className="absolute inset-2.5 sm:inset-3 border-2 border-[#E9D08C] rounded-lg pointer-events-none z-20" />
+                <div className="absolute inset-2.5 sm:inset-3 border-2 border-accent-gold rounded-lg pointer-events-none z-20" />
 
                 {/* Contenido dividido en 2 columnas: Foto a la izquierda, Texto sobre fondo blanco a la derecha */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 h-full gap-4 relative z-10">
@@ -123,12 +138,15 @@ export default function GuestEventDetails({ event }: GuestEventDetailsProps) {
                       src={dressCodeImage}
                       className="w-full h-full object-cover"
                     />
-                    <div className="absolute inset-2.5 border-2 border-[#E9D08C] rounded-sm pointer-events-none" />
+                    <div className="absolute inset-2.5 border-2 border-accent-gold rounded-sm pointer-events-none" />
                   </div>
 
                   {/* Texto sobre fondo blanco */}
                   <div className="flex flex-col justify-center px-4 sm:px-6 py-2 text-center sm:text-left space-y-6">
-                    <h4 className="font-serif text-primary italic text-3xl md:text-4xl font-normal leading-tight">
+                    <h4
+                      className="text-primary text-3xl md:text-4xl font-normal leading-tight"
+                      style={headingStyle}
+                    >
                       {dressCodeDetails.styleName || event.dressCode}
                     </h4>
 

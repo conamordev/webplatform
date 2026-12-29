@@ -81,7 +81,7 @@ export default function Navbar() {
             Buscar evento
           </Link>
 
-          {isLoggedIn ? (
+          {isLoggedIn && (
             <Link
               href="/perfil?tab=eventos"
               className={`transition-colors py-1 hover:text-primary ${
@@ -92,18 +92,18 @@ export default function Navbar() {
             >
               Mis eventos
             </Link>
-          ) : (
-            <Link
-              href="/contacto"
-              className={`transition-colors py-1 hover:text-primary ${
-                pathname === "/contacto"
-                  ? "text-primary border-b-2 border-primary font-bold"
-                  : ""
-              }`}
-            >
-              Ayuda/Soporte
-            </Link>
           )}
+
+          <Link
+            href="/ayuda"
+            className={`transition-colors py-1 hover:text-primary ${
+              pathname === "/ayuda"
+                ? "text-primary border-b-2 border-primary font-bold"
+                : ""
+            }`}
+          >
+            Ayuda/Soporte
+          </Link>
 
           <Link
             href="/contacto"
@@ -145,77 +145,60 @@ export default function Navbar() {
           ) : (
             <div className="relative">
               <button
+                type="button"
                 onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
-                className="flex items-center gap-2 text-on-surface hover:text-primary transition-colors py-1 px-2 rounded-full hover:bg-surface-container"
+                className="flex items-center gap-2 text-on-surface hover:text-primary transition-colors py-1.5 px-3 rounded-full hover:bg-surface-container cursor-pointer"
+                aria-expanded={profileDropdownOpen}
+                aria-haspopup="menu"
               >
-                <div className="w-7 h-7 rounded-full bg-rosa-petalo/60 border border-primary/30 text-primary flex items-center justify-center font-bold text-xs uppercase">
-                  {user.name.charAt(0)}
-                </div>
-                <span className="font-sans text-[11px] font-semibold uppercase tracking-wider hidden md:inline-block">
-                  {user.name}
+                <span className="material-symbols-outlined text-xl text-primary">
+                  account_circle
                 </span>
-                <span className="material-symbols-outlined text-sm text-on-surface-variant">expand_more</span>
+                <span className="font-sans text-[11px] font-semibold uppercase tracking-widest hidden sm:inline-block">
+                  Hola, {user.name}
+                </span>
+                <span
+                  className={`material-symbols-outlined text-sm text-on-surface-variant transition-transform duration-200 ${
+                    profileDropdownOpen ? "rotate-180" : ""
+                  }`}
+                >
+                  expand_more
+                </span>
               </button>
 
               {/* Profile Dropdown */}
               {profileDropdownOpen && (
                 <div
-                  className="absolute right-0 top-full mt-3 w-56 bg-white border border-muted-border rounded-2xl overflow-hidden shadow-2xl z-50 py-2 animate-in fade-in slide-in-from-top-2 duration-200"
+                  role="menu"
+                  className="absolute right-0 top-full mt-3 w-52 bg-white border border-muted-border rounded-2xl overflow-hidden shadow-2xl z-50 py-1.5 animate-in fade-in slide-in-from-top-2 duration-200"
                   onMouseLeave={() => setProfileDropdownOpen(false)}
                 >
-                  <div className="px-5 py-3 border-b border-muted-border bg-marfil/50">
-                    <p className="text-xs font-serif font-bold text-on-surface">
-                      {user.name} {user.lastName}
-                    </p>
-                    <p className="text-[10px] font-sans text-on-surface-variant truncate">{user.email}</p>
-                  </div>
-
                   <Link
                     href="/perfil"
+                    role="menuitem"
                     onClick={() => setProfileDropdownOpen(false)}
-                    className="flex items-center gap-3 px-5 py-2.5 font-sans text-[11px] text-on-surface hover:bg-surface-container hover:text-primary uppercase tracking-wider"
+                    className="flex items-center gap-3 px-5 py-3 font-sans text-[11px] font-semibold text-on-surface hover:bg-surface-container hover:text-primary uppercase tracking-wider transition-colors"
                   >
-                    <span className="material-symbols-outlined text-base text-primary">person</span>
+                    <span className="material-symbols-outlined text-base text-primary">
+                      person
+                    </span>
                     <span>Mi Perfil</span>
                   </Link>
 
-                  <Link
-                    href="/perfil?tab=eventos"
-                    onClick={() => setProfileDropdownOpen(false)}
-                    className="flex items-center gap-3 px-5 py-2.5 font-sans text-[11px] text-on-surface hover:bg-surface-container hover:text-primary uppercase tracking-wider"
-                  >
-                    <span className="material-symbols-outlined text-base text-primary">event</span>
-                    <span>Mis Eventos</span>
-                  </Link>
-
-                  <Link
-                    href="/evento/boda-sofia-mateo/configuracion"
-                    onClick={() => setProfileDropdownOpen(false)}
-                    className="flex items-center gap-3 px-5 py-2.5 font-sans text-[11px] text-primary hover:bg-surface-container uppercase tracking-wider font-semibold"
-                  >
-                    <span className="material-symbols-outlined text-base">dashboard_customize</span>
-                    <span>Panel Builder</span>
-                  </Link>
-
-                  <Link
-                    href="/dashboard/onboarding"
-                    onClick={() => setProfileDropdownOpen(false)}
-                    className="flex items-center gap-3 px-5 py-2.5 font-sans text-[11px] text-on-surface hover:bg-surface-container hover:text-primary uppercase tracking-wider"
-                  >
-                    <span className="material-symbols-outlined text-base text-primary">account_balance</span>
-                    <span>Stripe Express</span>
-                  </Link>
-
-                  <div className="border-t border-muted-border my-1"></div>
+                  <div className="border-t border-muted-border my-1" />
 
                   <button
+                    type="button"
+                    role="menuitem"
                     onClick={() => {
                       setProfileDropdownOpen(false);
                       logout();
                     }}
-                    className="w-full text-left flex items-center gap-3 px-5 py-2.5 font-sans text-[11px] text-rose-600 hover:bg-rose-50 uppercase tracking-wider cursor-pointer"
+                    className="w-full text-left flex items-center gap-3 px-5 py-3 font-sans text-[11px] font-semibold text-rose-600 hover:bg-rose-50 uppercase tracking-wider transition-colors cursor-pointer"
                   >
-                    <span className="material-symbols-outlined text-base">logout</span>
+                    <span className="material-symbols-outlined text-base">
+                      logout
+                    </span>
                     <span>Cerrar Sesión</span>
                   </button>
                 </div>
@@ -267,15 +250,33 @@ export default function Navbar() {
               <span className="material-symbols-outlined text-sm">arrow_forward</span>
             </Link>
             {isLoggedIn && (
-              <Link
-                href="/perfil?tab=eventos"
-                onClick={() => setMenuOpen(false)}
-                className="py-2 border-b border-muted-border hover:text-primary flex items-center justify-between"
-              >
-                <span>Mis eventos</span>
-                <span className="material-symbols-outlined text-sm">arrow_forward</span>
-              </Link>
+              <>
+                <Link
+                  href="/perfil"
+                  onClick={() => setMenuOpen(false)}
+                  className="py-2 border-b border-muted-border hover:text-primary flex items-center justify-between"
+                >
+                  <span>Mi perfil</span>
+                  <span className="material-symbols-outlined text-sm">arrow_forward</span>
+                </Link>
+                <Link
+                  href="/perfil?tab=eventos"
+                  onClick={() => setMenuOpen(false)}
+                  className="py-2 border-b border-muted-border hover:text-primary flex items-center justify-between"
+                >
+                  <span>Mis eventos</span>
+                  <span className="material-symbols-outlined text-sm">arrow_forward</span>
+                </Link>
+              </>
             )}
+            <Link
+              href="/ayuda"
+              onClick={() => setMenuOpen(false)}
+              className="py-2 border-b border-muted-border hover:text-primary flex items-center justify-between"
+            >
+              <span>Ayuda/Soporte</span>
+              <span className="material-symbols-outlined text-sm">arrow_forward</span>
+            </Link>
             <Link
               href="/contacto"
               onClick={() => setMenuOpen(false)}

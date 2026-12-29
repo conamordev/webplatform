@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, use, Suspense } from "react";
+import React, { useState, useEffect, use, Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Navbar from "@/components/Navbar";
@@ -8,6 +8,11 @@ import Footer from "@/components/Footer";
 import { useAuth, EventData, Gift } from "@/lib/auth-context";
 import ImageUploadDropzone from "@/components/ui/ImageUploadDropzone";
 import ShareEventModal from "@/components/event/ShareEventModal";
+import {
+  EVENT_PALETTES,
+  EVENT_TYPOGRAPHIES,
+  getEventThemeVars,
+} from "@/lib/event-theme";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -64,6 +69,24 @@ function EventoConfiguracionContent({ params }: PageProps) {
   const [itinerary, setItinerary] = useState(event.itinerary || []);
   const [newItineraryItem, setNewItineraryItem] = useState({ time: "", title: "", desc: "" });
 
+  // Sync local editor fields whenever the event loads/updates (e.g. after hydration)
+  useEffect(() => {
+    setTitle(event.title);
+    setHostNames(event.hostNames);
+    setCoHosts(event.coHosts || "");
+    setDate(event.date);
+    setTime(event.time);
+    setLocationName(event.locationName);
+    setAddress(event.address);
+    setCity(event.city);
+    setDressCode(event.dressCode);
+    setStory(event.story || "");
+    setCoverImage(event.coverImage);
+    setPrimaryColor(event.primaryColor || "#8B162B");
+    setTypography(event.typography || "Playfair Display");
+    setItinerary(event.itinerary || []);
+  }, [event.id, event.slug, event.primaryColor, event.typography]);
+
   const handleSave = () => {
     updateEvent(event.slug, {
       title,
@@ -83,6 +106,20 @@ function EventoConfiguracionContent({ params }: PageProps) {
     });
     setSavedSuccess(true);
     setTimeout(() => setSavedSuccess(false), 2000);
+  };
+
+  const handleSelectColor = (colorHex: string) => {
+    setPrimaryColor(colorHex);
+    updateEvent(event.slug, { primaryColor: colorHex });
+    setSavedSuccess(true);
+    setTimeout(() => setSavedSuccess(false), 1800);
+  };
+
+  const handleSelectTypography = (fontName: string) => {
+    setTypography(fontName);
+    updateEvent(event.slug, { typography: fontName });
+    setSavedSuccess(true);
+    setTimeout(() => setSavedSuccess(false), 1800);
   };
 
   const handleCopyLink = () => {
@@ -114,15 +151,12 @@ function EventoConfiguracionContent({ params }: PageProps) {
     setNewItineraryItem({ time: "", title: "", desc: "" });
   };
 
-  // Color palettes from Stitch
-  const colorPalettes = [
-    { name: "Vino ConAmor", primary: "#8B162B", preview: ["#8B162B", "#F9F6EE", "#E7C1C3"] },
-    { name: "Terracota Rosé", primary: "#8c4d41", preview: ["#8c4d41", "#ffffff", "#ffdad3"] },
-    { name: "Oro Champán", primary: "#9E8C34", preview: ["#9E8C34", "#ffffff", "#f9e381"] },
-    { name: "Azul Medianoche", primary: "#1c2e4a", preview: ["#1c2e4a", "#ffffff", "#757ea1"] },
-    { name: "Verde Olivo", primary: "#4a5d3f", preview: ["#4a5d3f", "#ffffff", "#cbd5e1"] },
-    { name: "Negro Ébano", primary: "#1e1e1e", preview: ["#1e1e1e", "#cccccc", "#666666"] },
-  ];
+  const {
+    palette: activePalette,
+    typo: activeTypo,
+    containerStyle: previewThemeVars,
+    headingStyle: previewHeadingStyle,
+  } = getEventThemeVars(primaryColor, typography);
 
   const totalRecaudado = event.gifts.reduce((sum, g) => sum + g.currentAmount, 0);
   const totalConfirmados = event.rsvps.filter((r) => r.attending).reduce((sum, r) => sum + r.guestsCount, 0);
@@ -253,6 +287,7 @@ function EventoConfiguracionContent({ params }: PageProps) {
 
             <Link
               href={`/evento/${event.slug}`}
+              onClick={handleSave}
               className="w-full py-2.5 px-4 rounded-xl bg-primary text-white hover:bg-primary-container transition-all text-xs font-sans uppercase tracking-widest font-bold flex items-center justify-center gap-2 shadow"
             >
               <span className="material-symbols-outlined text-sm">visibility</span>
@@ -657,31 +692,35 @@ function EventoConfiguracionContent({ params }: PageProps) {
                 </p>
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-2">
-                  {colorPalettes.map((pal) => (
-                    <button
-                      type="button"
-                      key={pal.name}
-                      onClick={() => setPrimaryColor(pal.primary)}
-                      className={`p-4 rounded-2xl border text-left transition-all ${
-                        primaryColor === pal.primary
-                          ? "border-primary ring-2 ring-primary/20 bg-primary/5"
-                          : "border-muted-border hover:bg-surface-container-low"
-                      }`}
-                    >
-                      <div className="flex -space-x-1 mb-2">
-                        {pal.preview.map((c, i) => (
-                          <div
-                            key={i}
-                            className="w-5 h-5 rounded-full border border-white shadow-xs"
-                            style={{ backgroundColor: c }}
-                          />
-                        ))}
-                      </div>
-                      <span className="font-sans text-xs font-bold text-stone-800 block">
-                        {pal.name}
-                      </span>
-                    </button>
-                  ))}
+                  {EVENT_PALETTES.map((pal) => {
+                    const isSelected =
+                      primaryColor?.toLowerCase() === pal.primary.toLowerCase();
+                    return (
+                      <button
+                        type="button"
+                        key={pal.id}
+                        onClick={() => handleSelectColor(pal.primary)}
+                        className={`p-4 rounded-2xl border text-left transition-all cursor-pointer ${
+                          isSelected
+                            ? "border-primary ring-2 ring-primary/20 bg-primary/5"
+                            : "border-muted-border hover:bg-surface-container-low"
+                        }`}
+                      >
+                        <div className="flex -space-x-1 mb-2">
+                          {[pal.primary, pal.secondary, pal.accent].map((c, i) => (
+                            <div
+                              key={i}
+                              className="w-5 h-5 rounded-full border border-stone-200 shadow-xs"
+                              style={{ backgroundColor: c }}
+                            />
+                          ))}
+                        </div>
+                        <span className="font-sans text-xs font-bold text-stone-800 block">
+                          {pal.name}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -691,32 +730,77 @@ function EventoConfiguracionContent({ params }: PageProps) {
                 </h3>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  {[
-                    { font: "Playfair Display", tag: "Editorial Serif", sample: "Sofía & Mateo" },
-                    { font: "Literata", tag: "Humanist Classic", sample: "Sofía & Mateo" },
-                    { font: "Libre Franklin", tag: "Modern Sans", sample: "SOFÍA & MATEO" },
-                  ].map((f) => (
-                    <button
-                      type="button"
-                      key={f.font}
-                      onClick={() => setTypography(f.font)}
-                      className={`p-5 rounded-2xl border text-left transition-all ${
-                        typography === f.font
-                          ? "border-primary ring-2 ring-primary/20 bg-primary/5"
-                          : "border-muted-border hover:bg-surface-container-low"
-                      }`}
+                  {EVENT_TYPOGRAPHIES.map((f) => {
+                    const isSelected = activeTypo.id === f.id;
+                    return (
+                      <button
+                        type="button"
+                        key={f.id}
+                        onClick={() => handleSelectTypography(f.typographyName)}
+                        className={`p-5 rounded-2xl border text-left transition-all cursor-pointer ${
+                          isSelected
+                            ? "border-primary ring-2 ring-primary/20 bg-primary/5"
+                            : "border-muted-border hover:bg-surface-container-low"
+                        }`}
+                      >
+                        <span className="font-sans text-[10px] text-accent-gold uppercase tracking-widest block font-bold">
+                          {f.tag}
+                        </span>
+                        <p
+                          className="text-xl font-bold mt-1 text-ink-black"
+                          style={{
+                            fontFamily: f.fontFamily,
+                            fontStyle: f.fontStyle,
+                            textTransform:
+                              f.textTransform === "uppercase"
+                                ? "uppercase"
+                                : undefined,
+                          }}
+                        >
+                          {f.sample}
+                        </p>
+                        <span className="text-[11px] font-sans text-stone-500 mt-2 block">
+                          {f.label}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Live Style Preview Card */}
+              <div
+                className="pt-6 border-t border-muted-border"
+                style={previewThemeVars}
+              >
+                <span className="font-sans text-[10px] font-bold uppercase tracking-[0.25em] text-on-surface-variant block mb-3">
+                  Vista previa de tu estilo ({activePalette.name} · {activeTypo.label})
+                </span>
+                <div className="relative bg-background border border-muted-border rounded-2xl p-8 text-center overflow-hidden">
+                  <div
+                    className="absolute inset-3 border-2 rounded-xl pointer-events-none"
+                    style={{ borderColor: activePalette.accent }}
+                  />
+                  <div className="relative z-10 space-y-3">
+                    <span
+                      className="inline-block px-4 py-1 rounded-full text-[10px] font-sans font-bold uppercase tracking-widest text-white"
+                      style={{ backgroundColor: activePalette.primary }}
                     >
-                      <span className="font-sans text-[10px] text-accent-gold uppercase tracking-widest block font-bold">
-                        {f.tag}
-                      </span>
-                      <p className="font-serif text-xl font-bold mt-1 text-ink-black">
-                        {f.sample}
-                      </p>
-                      <span className="text-[11px] font-sans text-stone-400 mt-2 block">
-                        {f.font}
-                      </span>
-                    </button>
-                  ))}
+                      {event.type}
+                    </span>
+                    <h4
+                      className="text-3xl sm:text-4xl font-bold"
+                      style={{
+                        ...previewHeadingStyle,
+                        color: activePalette.primary,
+                      }}
+                    >
+                      {hostNames || title}
+                    </h4>
+                    <p className="font-body text-xs text-on-surface-variant">
+                      {date} • {city}
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>

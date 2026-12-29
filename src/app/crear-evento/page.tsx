@@ -1,384 +1,229 @@
 "use client";
 
-import React, { useState, Suspense } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import React, { useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { useAuth, EventData } from "@/lib/auth-context";
-import ImageUploadDropzone from "@/components/ui/ImageUploadDropzone";
+import { EventData, useAuth } from "@/lib/auth-context";
 
-function CrearEventoForm() {
+const HERO_BG = "/images/crear-evento-hero.jpg";
+
+const CELEBRATION_CARDS: {
+  type: EventData["type"];
+  title: string;
+  subtitle: string;
+  image: string;
+}[] = [
+  {
+    type: "Boda",
+    title: "Boda",
+    subtitle: "Tradición y Elegancia",
+    image:
+      "https://lh3.googleusercontent.com/aida-public/AB6AXuD4Hhw1EMV6Cq0G1IfROZV_dKovmn2oZtPm19ig1Z9nUy9j7TIKpb896tTb_s0DqhArEZQM_ez3TTHVYsxiTS4Pi4t3BohraxiqUXISvfS8NmzM4k8_qLOxLTN9hV2Gpc8T60QfC_sYk4DxU5hcz62dF2Yr8nImpMRObC3upUVMWBZH_bGwVmv2Qto0V_j7rtbi_HMDTiSKE-JdsgtOXx_i9fb6ra4DJjY8hFEvhzaO5l9ZpJXn_MgpOJA7TAREwIH_lUH4JxVLO1A",
+  },
+  {
+    type: "Baby Shower",
+    title: "Baby Shower",
+    subtitle: "Nuevos Comienzos",
+    image:
+      "https://lh3.googleusercontent.com/aida-public/AB6AXuD7J_XHGi_WMDIsfsUaNIGFsx9Y4Rt7uAZmBqp8zu09Ghhc1UhLd27Er_o7im9s9citBawU1AGYyXisdJ6tXh1-IKVzOXD3EfKeaWF8Mpien7WtrnJm0r14uDdc70x6XW2x7qKsrd8h73LET7kvniFIGFYplWmlxtfrPXhtD4AKFwwN0OyDe8E8DdxIu7keStP7uY1Mtdr44zeHbzxGWt4sEs7OIEYxSkZ-cigqMwEKWXdODHv_IbqxLDc_I0jambrusUBAmI0kMNo",
+  },
+  {
+    type: "Cumpleaños",
+    title: "Cumpleaños",
+    subtitle: "Hitos Inolvidables",
+    image:
+      "https://lh3.googleusercontent.com/aida-public/AB6AXuCHCV4gz7B46Ht_NWIW4mK-gHUOArxA0H9kyM17JZg7plnuXRuHaB6bNMxlmlPvKIiatVUR1i5cZgBQbnjmdSchgmtHt7dnYEZZ5AcNTfDX3ADgUyp_SjWcBavPGyJ_a6kr6ll5m5-WGMarJA_4hoaFmwtVzuwk5zegLRNuusD_Q9rkyR8k5_O7yrYR484oBjI8VG8DWyI6TwDfPG5ag0ZdnxVwq1vIg5pCKj2N5H2E1mDpHi93UFhZKwfpLTsXLn-Ge23k2oN7CjA",
+  },
+  {
+    type: "Bautizo",
+    title: "Bautizos",
+    subtitle: "Luz y Bendición",
+    image:
+      "https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=1200&q=85",
+  },
+  {
+    type: "Aniversario",
+    title: "Aniversarios",
+    subtitle: "Años de Historia",
+    image:
+      "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=1200&q=85",
+  },
+  {
+    type: "Graduación",
+    title: "Graduaciones",
+    subtitle: "Logros que Inspiran",
+    image:
+      "https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=1200&q=85",
+  },
+  {
+    type: "Otro",
+    title: "Otra celebración",
+    subtitle: "Momentos a Medida",
+    image:
+      "https://lh3.googleusercontent.com/aida-public/AB6AXuC3yBwWQIswr9DsVPBPl_1JsyF03C4MZ5mwiyMG1TauY9cTpgvmmJv7Ytzso117E4K8YDn79FH-EDEyEE9AnImDjudl-pR68cVb72_gt_8kD47EX02vp-iviawxlCXsmi9SWl9dgZ1C03YuwxTOLXpbE2JoIEtzO4uDKILADsxX3PgcakdkJjPOKLujZ4QVQmCZf3QvRlo3rsp7p4CltRhr7ExdSbjeFO3B5wLNRMhL5wxA8K13vOS6jqveagMe4EkTAgxXKforPws",
+  },
+];
+
+// 3 copias para permitir desplazamiento infinito fluido en ambas direcciones
+const INFINITE_CARDS = [
+  ...CELEBRATION_CARDS,
+  ...CELEBRATION_CARDS,
+  ...CELEBRATION_CARDS,
+];
+
+export default function CrearEventoPage() {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const initialType = (searchParams.get("tipo") as EventData["type"]) || "Boda";
+  const { isLoggedIn } = useAuth();
+  const carouselRef = useRef<HTMLDivElement>(null);
+  const isAdjustingRef = useRef(false);
 
-  const { createEvent } = useAuth();
+  // Posicionar inicialmente en el bloque central para permitir scroll infinito arriba y abajo
+  useEffect(() => {
+    const el = carouselRef.current;
+    if (!el) return;
+    const singleSetHeight = el.scrollHeight / 3;
+    el.scrollTop = singleSetHeight;
+  }, []);
 
-  const [type, setType] = useState<EventData["type"]>(initialType);
-  const [title, setTitle] = useState("");
-  const [hostNames, setHostNames] = useState("");
-  const [coHosts, setCoHosts] = useState("");
-  const [date, setDate] = useState("");
-  const [time, setTime] = useState("18:00");
-  const [locationName, setLocationName] = useState("");
-  const [address, setAddress] = useState("");
-  const [city, setCity] = useState("Ciudad de México");
-  const [dressCode, setDressCode] = useState("Rigurosa Etiqueta / Formal");
-  const [story, setStory] = useState("");
-  const [coverImage, setCoverImage] = useState(
-    "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=2000&q=80"
-  );
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const handleInfiniteScroll = () => {
+    const el = carouselRef.current;
+    if (!el || isAdjustingRef.current) return;
 
-  const eventTypes: { type: EventData["type"]; label: string; icon: string; defaultImg: string }[] = [
-    {
-      type: "Boda",
-      label: "Boda",
-      icon: "favorite",
-      defaultImg:
-        "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=2000&q=80",
-    },
-    {
-      type: "Baby Shower",
-      label: "Baby Shower",
-      icon: "child_care",
-      defaultImg:
-        "https://images.unsplash.com/photo-1544126592-807ade215a0b?auto=format&fit=crop&w=2000&q=80",
-    },
-    {
-      type: "Cumpleaños",
-      label: "Cumpleaños",
-      icon: "celebration",
-      defaultImg:
-        "https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&w=2000&q=80",
-    },
-    {
-      type: "Bautizo",
-      label: "Bautizo",
-      icon: "church",
-      defaultImg:
-        "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=2000&q=80",
-    },
-    {
-      type: "Otro",
-      label: "Otro Evento",
-      icon: "auto_awesome",
-      defaultImg:
-        "https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=2000&q=80",
-    },
-  ];
+    const singleSetHeight = el.scrollHeight / 3;
+    if (singleSetHeight <= 0) return;
 
-  const handleTypeSelect = (selected: EventData["type"], defaultImg: string) => {
-    setType(selected);
-    setCoverImage(defaultImg);
+    if (el.scrollTop <= singleSetHeight * 0.25) {
+      isAdjustingRef.current = true;
+      el.scrollTop += singleSetHeight;
+      requestAnimationFrame(() => {
+        isAdjustingRef.current = false;
+      });
+    } else if (el.scrollTop >= singleSetHeight * 1.75) {
+      isAdjustingRef.current = true;
+      el.scrollTop -= singleSetHeight;
+      requestAnimationFrame(() => {
+        isAdjustingRef.current = false;
+      });
+    }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsSubmitting(true);
+  const handleStepScroll = (delta: number) => {
+    const el = carouselRef.current;
+    if (!el) return;
+    el.scrollBy({ top: delta, behavior: "smooth" });
+  };
 
-    const newEvent = await createEvent({
-      title: title || `${type} de ${hostNames || "Nuestra Celebración"}`,
-      type,
-      hostNames: hostNames || "Anfitriones",
-      coHosts,
-      date: date || "Próximamente",
-      time: time ? `${time} hrs` : "18:00 hrs",
-      locationName: locationName || "Lugar del Evento",
-      address,
-      city,
-      dressCode,
-      story: story || "Esperamos contar con tu valiosa presencia para celebrar este día tan especial.",
-      coverImage,
-    });
+  const handleSelectCelebration = (eventType: EventData["type"]) => {
+    const destination = `/crear-evento/configuracion?tipo=${encodeURIComponent(
+      eventType
+    )}`;
 
-    setIsSubmitting(false);
-    router.push(`/evento/${newEvent.slug}/configuracion`);
+    if (!isLoggedIn) {
+      router.push(`/iniciar-sesion?next=${encodeURIComponent(destination)}`);
+      return;
+    }
+
+    router.push(destination);
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-background text-on-surface">
+    <div className="min-h-screen flex flex-col bg-background text-on-surface overflow-x-hidden relative">
       <Navbar />
 
-      <main className="flex-1 pt-36 pb-24 px-6 md:px-12 max-w-4xl mx-auto w-full space-y-12">
-        {/* Header */}
-        <div className="text-center space-y-4">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-surface-container-high border border-accent-gold/40 text-primary font-sans text-xs uppercase tracking-[0.3em]">
-            <span className="material-symbols-outlined text-sm">celebration</span>
-            <span>Registro de Evento</span>
+      <main className="flex-1 relative">
+        {/* Immersive Hero Section: Elige tu celebración */}
+        <section className="relative min-h-screen flex flex-col md:flex-row items-center overflow-hidden transition-all duration-1000 ease-out">
+          {/* Hero Background Image */}
+          <div className="absolute inset-0 z-0">
+            <img
+              alt="Fondo editorial Con Amor Eventos"
+              className="w-full h-full object-cover object-center"
+              src={HERO_BG}
+            />
           </div>
-          <h1 className="font-serif text-4xl sm:text-5xl font-bold tracking-tight text-ink-black">
-            Crea el sitio web de tu celebración
-          </h1>
-          <p className="font-body text-base text-on-surface-variant max-w-xl mx-auto">
-            Completa la información esencial. Podrás editar todos los detalles, paletas de color y regalos más adelante en tu panel de control.
-          </p>
-        </div>
 
-        {/* Step-by-Step Form */}
-        <form
-          onSubmit={handleSubmit}
-          className="bg-white rounded-3xl p-8 sm:p-12 border border-muted-border shadow-xl space-y-12"
-        >
-          {/* 1. Tipo de Evento */}
-          <div className="space-y-4">
-            <label className="font-sans text-xs uppercase tracking-wider font-bold text-ink-black flex items-center gap-2">
-              <span className="w-5 h-5 rounded-full bg-primary text-white flex items-center justify-center text-[10px]">
-                1
-              </span>
-              <span>Selecciona el tipo de evento</span>
-            </label>
+          <div className="relative z-10 w-full max-w-[1280px] mx-auto px-5 sm:px-8 md:px-16 lg:px-20 flex flex-col md:flex-row items-center justify-between gap-10 md:gap-8 min-h-screen pt-32 pb-12">
+            {/* Left Side: Title (Playfair Display) */}
+            <div className="w-full md:w-1/2 p-8 sm:p-10 md:p-12 rounded-xl relative">
+              <div
+                aria-hidden="true"
+                className="absolute inset-4 border-2 border-accent-gold rounded-xl pointer-events-none z-10"
+              />
+              <h1 className="font-serif font-bold text-5xl sm:text-6xl lg:text-[80px] leading-[1.05] mb-6 drop-shadow-lg text-accent-gold relative z-20">
+                Elige tu celebración.
+              </h1>
+            </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-              {eventTypes.map((item) => (
+            {/* Right Side: Infinite Vertical Scrollable Carousel */}
+            <div className="w-full md:w-[460px] lg:w-[480px] h-[520px] sm:h-[580px] md:h-[780px] relative flex items-center gap-3 sm:gap-4">
+              {/* Up / Down Controls */}
+              <div className="flex flex-col gap-4 z-30 shrink-0">
                 <button
                   type="button"
-                  key={item.type}
-                  onClick={() => handleTypeSelect(item.type, item.defaultImg)}
-                  className={`p-4 rounded-2xl border text-center transition-all flex flex-col items-center justify-center gap-2 ${
-                    type === item.type
-                      ? "border-primary bg-primary/5 text-primary shadow-sm"
-                      : "border-muted-border hover:bg-surface-container-low text-on-surface-variant"
-                  }`}
+                  aria-label="Desplazar hacia arriba"
+                  onClick={() => handleStepScroll(-266)}
+                  className="flex items-center justify-center w-11 h-11 sm:w-12 sm:h-12 rounded-full border border-accent-gold/60 bg-black/25 backdrop-blur-md text-accent-gold hover:bg-accent-gold/20 hover:border-accent-gold transition-all duration-300 shadow-lg group cursor-pointer"
                 >
-                  <span className="material-symbols-outlined text-2xl">{item.icon}</span>
-                  <span className="font-sans text-xs font-semibold">{item.label}</span>
+                  <span className="material-symbols-outlined transition-transform duration-300 group-hover:-translate-y-0.5">
+                    expand_less
+                  </span>
                 </button>
-              ))}
-            </div>
-          </div>
-
-          {/* 2. Información General */}
-          <div className="space-y-6 pt-6 border-t border-muted-border">
-            <label className="font-sans text-xs uppercase tracking-wider font-bold text-ink-black flex items-center gap-2">
-              <span className="w-5 h-5 rounded-full bg-primary text-white flex items-center justify-center text-[10px]">
-                2
-              </span>
-              <span>Datos Principales</span>
-            </label>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              <div className="sm:col-span-2 space-y-2">
-                <label className="font-sans text-xs font-semibold text-stone-700 uppercase tracking-wider block">
-                  Título del Evento *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder="ej. Nuestra Boda — Sofía & Mateo"
-                  className="w-full px-4 py-3 rounded-xl border border-muted-border bg-surface-container-low/40 focus:border-accent-gold focus:ring-1 focus:ring-accent-gold text-ink-black text-sm outline-none"
-                />
+                <button
+                  type="button"
+                  aria-label="Desplazar hacia abajo"
+                  onClick={() => handleStepScroll(266)}
+                  className="flex items-center justify-center w-11 h-11 sm:w-12 sm:h-12 rounded-full border border-accent-gold/60 bg-black/25 backdrop-blur-md text-accent-gold hover:bg-accent-gold/20 hover:border-accent-gold transition-all duration-300 shadow-lg group cursor-pointer"
+                >
+                  <span className="material-symbols-outlined transition-transform duration-300 group-hover:translate-y-0.5">
+                    expand_more
+                  </span>
+                </button>
               </div>
 
-              <div className="space-y-2">
-                <label className="font-sans text-xs font-semibold text-stone-700 uppercase tracking-wider block">
-                  Nombres de los Anfitriones *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={hostNames}
-                  onChange={(e) => setHostNames(e.target.value)}
-                  placeholder="ej. Sofía Alcocer & Mateo Delgado"
-                  className="w-full px-4 py-3 rounded-xl border border-muted-border bg-surface-container-low/40 focus:border-accent-gold focus:ring-1 focus:ring-accent-gold text-ink-black text-sm outline-none"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <label className="font-sans text-xs font-semibold text-stone-700 uppercase tracking-wider block">
-                  Co-Anfitriones o Familia (opcional)
-                </label>
-                <input
-                  type="text"
-                  value={coHosts}
-                  onChange={(e) => setCoHosts(e.target.value)}
-                  placeholder="ej. Fam. Alcocer & Delgado"
-                  className="w-full px-4 py-3 rounded-xl border border-muted-border bg-surface-container-low/40 focus:border-accent-gold focus:ring-1 focus:ring-accent-gold text-ink-black text-sm outline-none"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <label className="font-sans text-xs font-semibold text-stone-700 uppercase tracking-wider block">
-                  Fecha del Evento *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={date}
-                  onChange={(e) => setDate(e.target.value)}
-                  placeholder="ej. 14 de Febrero, 2027"
-                  className="w-full px-4 py-3 rounded-xl border border-muted-border bg-surface-container-low/40 focus:border-accent-gold focus:ring-1 focus:ring-accent-gold text-ink-black text-sm outline-none"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <label className="font-sans text-xs font-semibold text-stone-700 uppercase tracking-wider block">
-                  Hora de Inicio *
-                </label>
-                <input
-                  type="time"
-                  required
-                  value={time}
-                  onChange={(e) => setTime(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl border border-muted-border bg-surface-container-low/40 focus:border-accent-gold focus:ring-1 focus:ring-accent-gold text-ink-black text-sm outline-none"
-                />
+              {/* Infinite Vertical Track */}
+              <div className="relative flex-1 h-full min-w-0">
+                <div className="absolute -top-1 left-0 right-0 h-14 bg-gradient-to-b from-background/25 to-transparent pointer-events-none z-20" />
+                <div
+                  ref={carouselRef}
+                  onScroll={handleInfiniteScroll}
+                  className="h-full overflow-y-auto space-y-4 pr-2 snap-y snap-mandatory"
+                >
+                  {INFINITE_CARDS.map((card, index) => (
+                    <button
+                      key={`${card.type}-${index}`}
+                      type="button"
+                      onClick={() => handleSelectCelebration(card.type)}
+                      className="group relative h-[210px] md:h-[250px] w-full flex-shrink-0 snap-start overflow-hidden border border-white/20 hover:border-accent-gold cursor-pointer transition-all duration-500 hover:scale-[1.01] rounded-xl text-left block shadow-2xl"
+                    >
+                      <img
+                        alt={card.title}
+                        className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                        src={card.image}
+                      />
+                      <div className="absolute bottom-0 left-0 p-6 w-full backdrop-blur-[4px] bg-black/35">
+                        <h3 className="font-serif text-2xl md:text-3xl font-semibold mb-1 text-accent-gold">
+                          {card.title}
+                        </h3>
+                        <p className="font-sans text-xs font-medium opacity-85 uppercase tracking-widest text-accent-gold">
+                          {card.subtitle}
+                        </p>
+                      </div>
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-4 border-2 border-accent-gold rounded-xl pointer-events-none z-10"
+                      />
+                    </button>
+                  ))}
+                </div>
+                <div className="absolute -bottom-1 left-0 right-0 h-14 bg-gradient-to-t from-background/25 to-transparent pointer-events-none z-20" />
               </div>
             </div>
           </div>
-
-          {/* 3. Ubicación y Código de Vestimenta */}
-          <div className="space-y-6 pt-6 border-t border-muted-border">
-            <label className="font-sans text-xs uppercase tracking-wider font-bold text-ink-black flex items-center gap-2">
-              <span className="w-5 h-5 rounded-full bg-primary text-white flex items-center justify-center text-[10px]">
-                3
-              </span>
-              <span>Lugar & Detalles</span>
-            </label>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              <div className="space-y-2">
-                <label className="font-sans text-xs font-semibold text-stone-700 uppercase tracking-wider block">
-                  Nombre del Lugar o Salón *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={locationName}
-                  onChange={(e) => setLocationName(e.target.value)}
-                  placeholder="ej. Hacienda San José Lavista"
-                  className="w-full px-4 py-3 rounded-xl border border-muted-border bg-surface-container-low/40 focus:border-accent-gold focus:ring-1 focus:ring-accent-gold text-ink-black text-sm outline-none"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <label className="font-sans text-xs font-semibold text-stone-700 uppercase tracking-wider block">
-                  Ciudad y Estado *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={city}
-                  onChange={(e) => setCity(e.target.value)}
-                  placeholder="ej. San Miguel de Allende, GTO"
-                  className="w-full px-4 py-3 rounded-xl border border-muted-border bg-surface-container-low/40 focus:border-accent-gold focus:ring-1 focus:ring-accent-gold text-ink-black text-sm outline-none"
-                />
-              </div>
-
-              <div className="sm:col-span-2 space-y-2">
-                <label className="font-sans text-xs font-semibold text-stone-700 uppercase tracking-wider block">
-                  Dirección Completa
-                </label>
-                <input
-                  type="text"
-                  value={address}
-                  onChange={(e) => setAddress(e.target.value)}
-                  placeholder="ej. Carretera San Miguel - Dolores Km 10"
-                  className="w-full px-4 py-3 rounded-xl border border-muted-border bg-surface-container-low/40 focus:border-accent-gold focus:ring-1 focus:ring-accent-gold text-ink-black text-sm outline-none"
-                />
-              </div>
-
-              <div className="sm:col-span-2 space-y-2">
-                <label className="font-sans text-xs font-semibold text-stone-700 uppercase tracking-wider block">
-                  Código de Vestimenta (Dress Code)
-                </label>
-                <input
-                  type="text"
-                  value={dressCode}
-                  onChange={(e) => setDressCode(e.target.value)}
-                  placeholder="ej. Rigurosa Etiqueta / Black Tie (Evitar blanco)"
-                  className="w-full px-4 py-3 rounded-xl border border-muted-border bg-surface-container-low/40 focus:border-accent-gold focus:ring-1 focus:ring-accent-gold text-ink-black text-sm outline-none"
-                />
-              </div>
-
-              <div className="sm:col-span-2 space-y-2">
-                <label className="font-sans text-xs font-semibold text-stone-700 uppercase tracking-wider block">
-                  Dedicatoria o Historia para tus invitados
-                </label>
-                <textarea
-                  rows={4}
-                  value={story}
-                  onChange={(e) => setStory(e.target.value)}
-                  placeholder="Escribe unas palabras cálidas dando la bienvenida a tus invitados..."
-                  className="w-full px-4 py-3 rounded-xl border border-muted-border bg-surface-container-low/40 focus:border-accent-gold focus:ring-1 focus:ring-accent-gold text-ink-black text-sm outline-none italic"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* 4. Portada del Evento con Cloudinary */}
-          <div className="space-y-4 pt-6 border-t border-muted-border">
-            <label className="font-sans text-xs uppercase tracking-wider font-bold text-ink-black flex items-center gap-2">
-              <span className="w-5 h-5 rounded-full bg-primary text-white flex items-center justify-center text-[10px]">
-                4
-              </span>
-              <span>Foto de Portada</span>
-            </label>
-
-            <ImageUploadDropzone
-              value={coverImage}
-              onChange={(url) =>
-                setCoverImage(
-                  url ||
-                    "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=2000&q=80"
-                )
-              }
-              folder="events"
-              label=""
-              helperText="Sube la foto principal a Cloudinary o selecciona una plantilla (JPG, PNG máx 10 MB)"
-              aspectRatio="video"
-            />
-
-            <div>
-              <span className="font-sans text-[10px] uppercase tracking-wider font-semibold text-stone-500 block mb-1.5">
-                O elige una de nuestras imágenes predeterminadas:
-              </span>
-              <div className="flex gap-2">
-                {[
-                  "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=800&q=80",
-                  "https://images.unsplash.com/photo-1544126592-807ade215a0b?auto=format&fit=crop&w=800&q=80",
-                  "https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&w=800&q=80",
-                  "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=800&q=80",
-                ].map((img, i) => (
-                  <button
-                    type="button"
-                    key={i}
-                    onClick={() => setCoverImage(img)}
-                    className={`w-16 h-16 rounded-xl overflow-hidden border-2 transition-all cursor-pointer ${
-                      coverImage === img ? "border-primary scale-105" : "border-transparent opacity-70"
-                    }`}
-                  >
-                    <img src={img} alt="Thumb" className="w-full h-full object-cover" />
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Submit button */}
-          <div className="pt-6 border-t border-muted-border flex justify-end">
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="w-full sm:w-auto px-10 py-4 rounded-full bg-primary text-white font-sans text-xs uppercase tracking-[0.25em] font-bold hover:bg-primary-container transition-all shadow-xl active:scale-95 disabled:opacity-50 flex items-center justify-center gap-3"
-            >
-              <span>{isSubmitting ? "Creando sitio..." : "Guardar & Configurar Evento"}</span>
-              <span className="material-symbols-outlined text-sm">arrow_forward</span>
-            </button>
-          </div>
-        </form>
+        </section>
       </main>
 
       <Footer />
     </div>
-  );
-}
-
-export default function CrearEventoPage() {
-  return (
-    <Suspense fallback={<div className="min-h-screen bg-background" />}>
-      <CrearEventoForm />
-    </Suspense>
   );
 }
