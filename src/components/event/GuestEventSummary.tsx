@@ -2,12 +2,18 @@
 
 import React, { useState, useEffect } from "react";
 import { EventData } from "@/lib/auth-context";
+import { getEventThemeVars } from "@/lib/event-theme";
 
 interface GuestEventSummaryProps {
   event: EventData;
 }
 
 export default function GuestEventSummary({ event }: GuestEventSummaryProps) {
+  const { headingStyle } = getEventThemeVars(
+    event.primaryColor,
+    event.typography
+  );
+
   // Live dynamic countdown state
   const [timeLeft, setTimeLeft] = useState<{
     days: string;
@@ -72,14 +78,17 @@ export default function GuestEventSummary({ event }: GuestEventSummaryProps) {
               {/* Tarjeta blanca con altura fija y centrado */}
               <div className="relative z-10 bg-white border border-[#D9D4B5] rounded-xl h-full min-h-[195px] p-6 text-center shadow-2xl transition-transform duration-200 group-hover:-translate-y-0.5 flex flex-col items-center justify-center">
                 {/* Marco dorado interior */}
-                <div className="absolute inset-2.5 sm:inset-3 border-2 border-[#E9D08C] rounded-lg pointer-events-none" />
+                <div className="absolute inset-2.5 sm:inset-3 border-2 border-accent-gold rounded-lg pointer-events-none" />
                 <span className="material-symbols-outlined text-primary mb-2 text-2xl h-7 flex items-center justify-center">
                   calendar_today
                 </span>
                 <span className="font-sans font-semibold text-xs uppercase tracking-widest text-on-surface-variant block mb-1.5">
                   Fecha
                 </span>
-                <span className="font-serif text-primary text-[20px] md:text-[22px] lg:text-[24px] font-normal leading-snug block">
+                <span
+                  className="text-primary text-[20px] md:text-[22px] lg:text-[24px] font-normal leading-snug block"
+                  style={headingStyle}
+                >
                   {event.date}
                 </span>
               </div>
@@ -92,14 +101,17 @@ export default function GuestEventSummary({ event }: GuestEventSummaryProps) {
               {/* Tarjeta blanca con altura fija y centrado */}
               <div className="relative z-10 bg-white border border-[#D9D4B5] rounded-xl h-full min-h-[195px] p-6 text-center shadow-2xl transition-transform duration-200 group-hover:-translate-y-0.5 flex flex-col items-center justify-center">
                 {/* Marco dorado interior */}
-                <div className="absolute inset-2.5 sm:inset-3 border-2 border-[#E9D08C] rounded-lg pointer-events-none" />
+                <div className="absolute inset-2.5 sm:inset-3 border-2 border-accent-gold rounded-lg pointer-events-none" />
                 <span className="material-symbols-outlined text-primary mb-2 text-2xl h-7 flex items-center justify-center">
                   location_on
                 </span>
                 <span className="font-sans font-semibold text-xs uppercase tracking-widest text-on-surface-variant block mb-1.5">
                   Ubicación
                 </span>
-                <span className="font-serif text-primary text-[20px] md:text-[22px] lg:text-[24px] font-normal leading-snug block">
+                <span
+                  className="text-primary text-[20px] md:text-[22px] lg:text-[24px] font-normal leading-snug block"
+                  style={headingStyle}
+                >
                   {event.city}
                 </span>
               </div>
@@ -112,14 +124,17 @@ export default function GuestEventSummary({ event }: GuestEventSummaryProps) {
               {/* Tarjeta blanca con altura fija y centrado */}
               <div className="relative z-10 bg-white border border-[#D9D4B5] rounded-xl h-full min-h-[195px] p-6 text-center shadow-2xl transition-transform duration-200 group-hover:-translate-y-0.5 flex flex-col items-center justify-center">
                 {/* Marco dorado interior */}
-                <div className="absolute inset-2.5 sm:inset-3 border-2 border-[#E9D08C] rounded-lg pointer-events-none" />
+                <div className="absolute inset-2.5 sm:inset-3 border-2 border-accent-gold rounded-lg pointer-events-none" />
                 <span className="material-symbols-outlined text-primary mb-2 text-2xl h-7 flex items-center justify-center">
                   apparel
                 </span>
                 <span className="font-sans font-semibold text-xs uppercase tracking-widest text-on-surface-variant block mb-1.5">
                   Dress Code
                 </span>
-                <span className="font-serif text-primary text-[20px] md:text-[22px] lg:text-[24px] font-normal leading-snug block">
+                <span
+                  className="text-primary text-[20px] md:text-[22px] lg:text-[24px] font-normal leading-snug block"
+                  style={headingStyle}
+                >
                   {event.dressCode}
                 </span>
               </div>
@@ -144,9 +159,12 @@ export default function GuestEventSummary({ event }: GuestEventSummaryProps) {
             {/* Tarjeta blanca cuadrada */}
             <div className="relative z-10 bg-white border border-[#D9D4B5] rounded-xl aspect-square flex flex-col items-center justify-center p-8 sm:p-12 text-center shadow-2xl transition-transform duration-200 group-hover:-translate-y-0.5">
               {/* Marco dorado interior */}
-              <div className="absolute inset-3 sm:inset-4 border-2 border-[#E9D08C] rounded-lg pointer-events-none" />
+              <div className="absolute inset-3 sm:inset-4 border-2 border-accent-gold rounded-lg pointer-events-none" />
 
-              <h2 className="font-serif text-accent-gold uppercase tracking-[0.2em] text-lg sm:text-xl mb-8 font-semibold">
+              <h2
+                className="text-accent-gold uppercase tracking-[0.2em] text-lg sm:text-xl mb-8 font-semibold"
+                style={headingStyle}
+              >
                 Cuenta Regresiva
               </h2>
 

@@ -122,7 +122,7 @@
 .floating-gold-frame {
   position: absolute;
   inset: 0.75rem;
-  border: 2px solid #EAD79D;
+  border: 2px solid var(--color-accent-gold, #EAD79D);
   pointer-events: none;
   z-index: 20;
   border-radius: 8px;
@@ -134,8 +134,8 @@
   left: 10px;
   width: 100%;
   height: 100%;
-  border: 1px solid #8B162B;
-  opacity: 0.12;
+  border: 1px solid var(--color-primary, #8B162B);
+  opacity: 0.14;
   z-index: -1;
   pointer-events: none;
   border-radius: 12px;

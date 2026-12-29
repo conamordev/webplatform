@@ -9,6 +9,7 @@ import GuestEventSummary from "@/components/event/GuestEventSummary";
 import GuestEventDetails from "@/components/event/GuestEventDetails";
 import GuestEventConfirmationCta from "@/components/event/GuestEventConfirmationCta";
 import ShareEventModal from "@/components/event/ShareEventModal";
+import { getEventThemeVars } from "@/lib/event-theme";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -113,16 +114,25 @@ function EventoGuestContent({ params }: PageProps) {
     setNewDedication({ name: "", message: "" });
   };
 
+  const { containerStyle, headingStyle } = getEventThemeVars(
+    event.primaryColor,
+    event.typography
+  );
+
   return (
-    <div className="min-h-screen flex flex-col bg-background text-on-surface relative">
+    <div
+      className="min-h-screen flex flex-col bg-background text-on-surface relative"
+      style={containerStyle}
+    >
       {/* Floating Pill Guest Navigation Bar (Stitch Screen 15) */}
       <header className="fixed top-4 md:top-8 left-4 md:left-12 right-4 md:right-12 z-[60]">
         <nav className="navbar-pill flex justify-between items-center w-full px-6 md:px-8 py-3.5 md:py-4 bg-primary text-white backdrop-blur-md shadow-2xl border border-white/10">
           <Link
             href="/"
-            className="font-serif text-lg md:text-2xl font-bold tracking-tighter text-accent-gold uppercase"
+            className="text-lg md:text-2xl font-bold tracking-tighter text-accent-gold uppercase"
+            style={headingStyle}
           >
-            {event.brandTitle || "ALURE WEDDINGS"}
+            {event.brandTitle || event.hostNames || "ConAmor"}
           </Link>
 
           <div className="hidden md:flex gap-6 lg:gap-8 items-center font-sans text-[11px] uppercase tracking-widest font-semibold">
@@ -215,7 +225,10 @@ function EventoGuestContent({ params }: PageProps) {
             {/* Footer con el nombre de los anfitriones */}
             <footer className="bg-surface-container py-20 px-6 border-t border-muted-border">
               <div className="max-w-7xl mx-auto flex flex-col items-center text-center">
-                <div className="font-serif text-primary italic text-3xl sm:text-4xl mb-4">
+                <div
+                  className="text-primary text-3xl sm:text-4xl mb-4"
+                  style={headingStyle}
+                >
                   {event.hostNames}
                 </div>
                 <p className="font-sans text-[10px] tracking-[0.3em] uppercase text-stone-500">
@@ -235,7 +248,10 @@ function EventoGuestContent({ params }: PageProps) {
               <span className="font-sans text-xs uppercase tracking-[0.3em] font-bold text-primary">
                 Aportaciones & Regalos
               </span>
-              <h1 className="font-serif text-4xl sm:text-6xl font-bold text-ink-black">
+              <h1
+                className="text-4xl sm:text-6xl font-bold text-primary"
+                style={headingStyle}
+              >
                 Mesa de Regalos
               </h1>
               <p className="font-body text-base text-on-surface-variant max-w-xl mx-auto">
@@ -341,7 +357,10 @@ function EventoGuestContent({ params }: PageProps) {
               <span className="font-sans text-xs uppercase tracking-[0.3em] font-bold text-primary">
                 RSVP
               </span>
-              <h1 className="font-serif text-4xl sm:text-5xl font-bold text-ink-black">
+              <h1
+                className="text-4xl sm:text-5xl font-bold text-primary"
+                style={headingStyle}
+              >
                 Confirmación de Asistencia
               </h1>
               <p className="font-body text-base text-on-surface-variant">
@@ -515,7 +534,10 @@ function EventoGuestContent({ params }: PageProps) {
               <span className="font-sans text-xs uppercase tracking-[0.3em] font-bold text-primary">
                 Muro con Amor
               </span>
-              <h1 className="font-serif text-4xl sm:text-5xl font-bold text-ink-black">
+              <h1
+                className="text-4xl sm:text-5xl font-bold text-primary"
+                style={headingStyle}
+              >
                 Dedicatorias & Mensajes
               </h1>
               <p className="font-body text-base text-on-surface-variant">
